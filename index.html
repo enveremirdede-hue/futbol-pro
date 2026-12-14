@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pro Futbol JS - Ultra Hız, Widget & Şifreli Firebase Mailbox</title>
+    <title>Pro Futbol JS - Gerçek Online Turnuvalar (Firebase & P2P) & Raket Özelleştirme</title>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
         :root {
@@ -13,6 +13,8 @@
             --blue-team: #4facfe; --red-team: #ff0844;
             --gold: #ffd700; --purple: #9b59b6; --dark-gray: #161b22;
             --accent-glow: rgba(79, 172, 254, 0.35);
+            --touch-btn-size: 62px;
+            --epic-banner-scale: 1;
         }
 
         body.theme-stadium {
@@ -129,12 +131,12 @@
 
         /* ÜST BAR: MAILBOX & TEMA ÖZELLEŞTİRİCİ */
         .top-right-bar {
-            position: fixed; top: 10px; right: 12px; z-index: 60; display: flex; gap: 6px;
-            background: rgba(13, 17, 23, 0.9); padding: 6px 12px; border-radius: 25px;
+            position: fixed; top: 8px; right: 10px; z-index: 60; display: flex; gap: 6px;
+            background: rgba(13, 17, 23, 0.9); padding: 5px 10px; border-radius: 25px;
             border: 1px solid rgba(255,255,255,0.2); backdrop-filter: blur(8px); align-items: center;
         }
         .theme-btn {
-            border: 2px solid transparent; width: 20px; height: 20px; border-radius: 50%;
+            border: 2px solid transparent; width: 18px; height: 18px; border-radius: 50%;
             cursor: pointer; transition: transform 0.2s, border-color 0.2s;
         }
         .theme-btn:hover { transform: scale(1.2); }
@@ -150,26 +152,38 @@
             padding: 1px 6px; border-radius: 10px; margin-left: 2px;
         }
 
-        /* ÖZEL TEMA, FOTOĞRAF & WIDGET PANELİ */
+        /* ÖZEL TEMA, FOTOĞRAF, RAKET RENGİ, KONTROL & WIDGET PANELİ */
         #themeCustomizerPanel {
-            display: none; position: fixed; top: 48px; right: 12px; z-index: 65;
+            display: none; position: fixed; top: 46px; right: 10px; z-index: 65;
             background: rgba(22, 27, 34, 0.97); border: 1px solid #484f58; border-radius: 14px;
-            padding: 15px; width: 285px; max-height: 82dvh; overflow-y: auto;
+            padding: 14px; width: 305px; max-height: 82dvh; overflow-y: auto;
             box-shadow: 0 12px 35px rgba(0,0,0,0.85); backdrop-filter: blur(10px); text-align: left;
         }
         #themeCustomizerPanel.open { display: block; }
-        .panel-sec-title { font-weight: 900; color: var(--gold); font-size: 0.85rem; margin: 10px 0 6px 0; border-bottom: 1px solid #30363d; padding-bottom: 4px; }
-        .custom-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.82rem; color: #c9d1d9; gap: 8px; }
-        .custom-row input[type="color"] { border: none; width: 32px; height: 24px; border-radius: 6px; cursor: pointer; background: transparent; }
+        .panel-sec-title { font-weight: 900; color: var(--gold); font-size: 0.84rem; margin: 10px 0 6px 0; border-bottom: 1px solid #30363d; padding-bottom: 4px; }
+        .custom-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 0.81rem; color: #c9d1d9; gap: 8px; }
+        .custom-row input[type="color"] { border: 2px solid #484f58; width: 38px; height: 26px; border-radius: 6px; cursor: pointer; background: transparent; padding: 0; }
+        .custom-row select { background: #0d1117; color: #fff; border: 1px solid #30363d; border-radius: 6px; padding: 3px 6px; font-size: 0.8rem; }
+        .racket-swatches { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+        .racket-swatch {
+            width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.5);
+            cursor: pointer; transition: transform 0.15s;
+        }
+        .racket-swatch:hover { transform: scale(1.2); border-color: #fff; }
+        .racket-preview-bar {
+            background: #0d1117; border: 1px solid #30363d; border-radius: 8px; padding: 6px 10px;
+            display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;
+        }
+        .racket-preview-stick {
+            width: 14px; height: 42px; border-radius: 4px; transition: background 0.2s, box-shadow 0.2s;
+        }
         .photo-upload-label {
             display: block; width: 100%; text-align: center; background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
             color: #000; font-weight: 800; font-size: 0.8rem; padding: 8px; border-radius: 8px; cursor: pointer; margin-bottom: 6px;
         }
 
         /* FIREBASE MAILBOX */
-        .mailbox-add-bar {
-            display: flex; gap: 6px; margin-bottom: 10px;
-        }
+        .mailbox-add-bar { display: flex; gap: 6px; margin-bottom: 10px; }
         .mailbox-add-bar input {
             flex: 1; background: #0d1117; border: 1px solid #30363d; color: #fff;
             border-radius: 8px; padding: 7px 10px; font-size: 0.85rem; outline: none;
@@ -224,35 +238,79 @@
             border-radius: 8px; padding: 8px 10px; font-size: 0.88rem; outline: none;
         }
 
-        /* ALT ORTA SABİT TOP SİMGESİ */
+        /* ALT ORTA SABİT BAR: MÜTHİŞ ANLAR + GERÇEK OYUNCULU TURNUVA ARENA */
         .bottom-ball-dock {
-            position: fixed; bottom: 10px; left: 50%; transform: translateX(-50%);
-            z-index: 55; display: flex; flex-direction: column; align-items: center;
+            position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%);
+            z-index: 55; display: flex; flex-direction: row; align-items: center; gap: 18px;
+        }
+        .dock-item-wrap {
+            display: flex; flex-direction: column; align-items: center;
         }
         .dock-ball-btn {
-            width: 56px; height: 56px; border-radius: 50%;
+            width: 52px; height: 52px; border-radius: 50%;
             background: radial-gradient(circle at 30% 30%, #ffffff 0%, #e2e8f0 65%, #94a3b8 100%);
             border: 3px solid var(--gold);
             box-shadow: 0 6px 20px rgba(0,0,0,0.75), 0 0 18px rgba(255, 215, 0, 0.5);
-            font-size: 1.9rem; display: flex; align-items: center; justify-content: center;
+            font-size: 1.75rem; display: flex; align-items: center; justify-content: center;
             cursor: pointer; transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), box-shadow 0.25s;
             position: relative;
         }
-        .dock-ball-btn:hover { transform: scale(1.12) rotate(18deg); box-shadow: 0 8px 25px rgba(255, 215, 0, 0.8); }
+        .dock-trophy-btn {
+            background: radial-gradient(circle at 30% 30%, #ffe066 0%, #f59f00 70%, #b45309 100%);
+            border-color: #fff;
+        }
+        .dock-ball-btn:hover { transform: scale(1.12) rotate(12deg); box-shadow: 0 8px 25px rgba(255, 215, 0, 0.85); }
         .dock-badge-count {
             position: absolute; top: -4px; right: -4px; background: var(--red-team); color: #fff;
-            font-size: 0.72rem; font-weight: 900; padding: 2px 6px; border-radius: 12px;
+            font-size: 0.7rem; font-weight: 900; padding: 2px 6px; border-radius: 12px;
             border: 2px solid #161b22;
         }
         .dock-label {
-            font-size: 0.7rem; font-weight: 800; color: var(--gold);
-            background: rgba(13, 17, 23, 0.85); padding: 2px 10px; border-radius: 10px;
-            margin-top: 3px; border: 1px solid rgba(255, 215, 0, 0.3);
+            font-size: 0.68rem; font-weight: 800; color: var(--gold);
+            background: rgba(13, 17, 23, 0.88); padding: 2px 9px; border-radius: 10px;
+            margin-top: 3px; border: 1px solid rgba(255, 215, 0, 0.3); white-space: nowrap;
+        }
+
+        /* GERÇEK OYUNCULU CANLI TURNUVA MODALI */
+        .league-tabs {
+            display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px;
+        }
+        .league-tab-btn {
+            background: #0d1117; color: #c9d1d9; border: 1px solid #30363d; border-radius: 10px;
+            padding: 8px 10px; font-weight: 800; font-size: 0.8rem; cursor: pointer;
+        }
+        .league-tab-btn.active {
+            border-color: var(--gold); background: rgba(255, 215, 0, 0.16); color: var(--gold);
+        }
+        .arena-info-box {
+            background: #0d1117; border: 1px solid #30363d; border-radius: 12px; padding: 12px;
+            margin-bottom: 10px; text-align: left;
+        }
+        .arena-status-pill {
+            display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: 0.74rem; font-weight: 900;
+        }
+        .arena-status-pill.live { background: #238636; color: #fff; animation: pulseUrgent 0.8s infinite alternate; }
+        .arena-status-pill.upcoming { background: #1f6feb; color: #fff; }
+        .arena-status-pill.finished { background: #6e7681; color: #fff; }
+        .standings-table {
+            width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 8px;
+        }
+        .standings-table th {
+            background: #161b22; color: var(--gold); padding: 7px 6px; text-align: left; border-bottom: 1px solid #30363d;
+        }
+        .standings-table td {
+            padding: 7px 6px; border-bottom: 1px solid #21262d; color: #f0f6fc;
+        }
+        .standings-table tr.me-row td {
+            background: rgba(79, 172, 254, 0.14); font-weight: 800; color: #79c0ff;
+        }
+        .chess-score-badge {
+            background: #21262d; border: 1px solid #484f58; padding: 2px 7px; border-radius: 6px; font-weight: 900; color: var(--gold);
         }
 
         /* MAÇ GEÇMİŞİ VE MÜTHİŞ GOL ANLARI MODALI */
         .history-list {
-            max-height: 55dvh; overflow-y: auto; text-align: left; padding-right: 4px; margin-bottom: 16px;
+            max-height: 52dvh; overflow-y: auto; text-align: left; padding-right: 4px; margin-bottom: 14px;
         }
         .history-list::-webkit-scrollbar { width: 6px; }
         .history-list::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 4px; }
@@ -276,23 +334,24 @@
             border-radius: 6px; margin-right: 5px;
         }
 
-        /* SAHA İÇİ ANLIK MÜTHİŞ GOL BİLDİRİMİ */
+        /* SAHA İÇİ ANLIK MÜTHİŞ GOL BİLDİRİMİ (ÖLÇEKLENEBİLİR) */
         #epicGoalBanner {
-            display: none; position: absolute; top: 44%; left: 50%; transform: translate(-50%, -50%);
+            display: none; position: absolute; top: 44%; left: 50%;
+            transform: translate(-50%, -50%) scale(var(--epic-banner-scale));
             z-index: 30; text-align: center; pointer-events: none;
             background: rgba(13, 17, 23, 0.92); border: 3px solid var(--gold);
             padding: 12px 24px; border-radius: 18px;
             box-shadow: 0 0 35px rgba(255, 215, 0, 0.75);
             animation: epicBannerPop 2.4s ease-out forwards;
         }
-        #epicGoalBannerTitle { font-size: clamp(1.2rem, 3.5vw, 1.7rem); font-weight: 900; color: var(--gold); }
-        #epicGoalBannerSub { font-size: 0.9rem; color: #fff; margin-top: 3px; font-weight: bold; }
+        #epicGoalBannerTitle { font-size: calc(clamp(1.2rem, 3.5vw, 1.7rem) * var(--epic-banner-scale)); font-weight: 900; color: var(--gold); }
+        #epicGoalBannerSub { font-size: calc(0.9rem * var(--epic-banner-scale)); color: #fff; margin-top: 3px; font-weight: bold; }
         @keyframes epicBannerPop {
-            0% { opacity: 0; transform: translate(-50%, -40%) scale(0.5); }
-            15% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
-            25% { transform: translate(-50%, -50%) scale(1); }
-            80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
-            100% { opacity: 0; transform: translate(-50%, -60%) scale(0.95); }
+            0% { opacity: 0; transform: translate(-50%, -40%) scale(calc(0.5 * var(--epic-banner-scale))); }
+            15% { opacity: 1; transform: translate(-50%, -50%) scale(calc(1.06 * var(--epic-banner-scale))); }
+            25% { transform: translate(-50%, -50%) scale(var(--epic-banner-scale)); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(var(--epic-banner-scale)); }
+            100% { opacity: 0; transform: translate(-50%, -60%) scale(calc(0.95 * var(--epic-banner-scale))); }
         }
 
         /* GENEL BUTONLAR VE PANELLER */
@@ -313,91 +372,91 @@
         .active-page { display: flex; }
 
         /* --- ANASAYFA --- */
-        #mainMenuPage { background: rgba(16, 20, 26, 0.86); backdrop-filter: blur(10px); padding: clamp(16px, 3.5vw, 28px); border-radius: 18px; border: 2px solid rgba(255,255,255,0.15); box-shadow: 0 15px 40px rgba(0,0,0,0.75); max-height: 82dvh; overflow-y: auto; margin-bottom: 50px; }
-        .header { font-size: clamp(2rem, 5.5vw, 3.2rem); font-weight: 900; margin-bottom: 10px; background: linear-gradient(to right, var(--blue-team), var(--gold), var(--red-team)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 2px; }
-        .career-stats-bar { display: flex; justify-content: space-around; width: 100%; align-items: center; background: rgba(13, 17, 23, 0.85); padding: 10px; border-radius: 10px; margin-bottom: 14px; border: 1px solid #30363d; flex-wrap: wrap; gap: 6px; }
-        .stat-box { font-size: clamp(0.9rem, 2.5vw, 1.12rem); } .stat-label { color: #8b949e; font-size: 0.88rem; margin-right: 4px; }
+        #mainMenuPage { background: rgba(16, 20, 26, 0.86); backdrop-filter: blur(10px); padding: clamp(14px, 3.2vw, 26px); border-radius: 18px; border: 2px solid rgba(255,255,255,0.15); box-shadow: 0 15px 40px rgba(0,0,0,0.75); max-height: 80dvh; overflow-y: auto; margin-bottom: 58px; }
+        .header { font-size: clamp(1.85rem, 5vw, 3.1rem); font-weight: 900; margin-bottom: 8px; background: linear-gradient(to right, var(--blue-team), var(--gold), var(--red-team)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; letter-spacing: 2px; }
+        .career-stats-bar { display: flex; justify-content: space-around; width: 100%; align-items: center; background: rgba(13, 17, 23, 0.85); padding: 9px; border-radius: 10px; margin-bottom: 12px; border: 1px solid #30363d; flex-wrap: wrap; gap: 6px; }
+        .stat-box { font-size: clamp(0.85rem, 2.3vw, 1.1rem); } .stat-label { color: #8b949e; font-size: 0.84rem; margin-right: 4px; }
         .stat-value { font-weight: bold; } .stat-money { color: var(--gold); }
 
-        .team-profile { display: flex; align-items: center; justify-content: center; gap: 6px; margin-bottom: 16px; flex-direction: column;}
-        #teamNameDisplay { font-size: clamp(1.4rem, 4vw, 2rem); font-weight: bold; color: var(--blue-team); }
-        .player-stars { color: var(--gold); font-size: 1.3rem; text-shadow: 0 0 10px var(--gold); }
-        #peerIdDisplay { font-size: 0.85rem; color: #38ef7d; background: rgba(13, 17, 23, 0.9); padding: 5px 14px; border-radius: 20px; border: 1px solid #238636; margin-top: 3px; user-select: all; cursor: pointer; }
-        .active-loadout { font-size: 0.84rem; color: #c9d1d9; background: rgba(33, 38, 45, 0.9); padding: 5px 12px; border-radius: 8px; margin-top: 3px; }
+        .team-profile { display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 14px; flex-direction: column;}
+        #teamNameDisplay { font-size: clamp(1.3rem, 3.8vw, 1.9rem); font-weight: bold; color: var(--blue-team); }
+        .player-stars { color: var(--gold); font-size: 1.2rem; text-shadow: 0 0 10px var(--gold); }
+        #peerIdDisplay { font-size: 0.82rem; color: #38ef7d; background: rgba(13, 17, 23, 0.9); padding: 5px 12px; border-radius: 20px; border: 1px solid #238636; margin-top: 2px; user-select: all; cursor: pointer; }
+        .active-loadout { font-size: 0.82rem; color: #c9d1d9; background: rgba(33, 38, 45, 0.9); padding: 5px 12px; border-radius: 8px; margin-top: 2px; }
         
-        .menu-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; width: 100%; }
+        .menu-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 
         /* --- ONLINE LOBİ SAYFASI --- */
-        #friendsPage { background: rgba(16, 20, 26, 0.9); backdrop-filter: blur(10px); padding: 22px; border-radius: 18px; border: 2px solid var(--blue-team); max-width: 720px; max-height: 82dvh; overflow-y:auto; margin-bottom: 50px; }
-        .friend-section { background: rgba(13, 17, 23, 0.85); padding: 15px; border-radius: 12px; margin-bottom: 14px; text-align: left; border: 1px solid #30363d; }
-        .friend-section h3 { margin-top: 0; color: var(--gold); border-bottom: 1px solid #30363d; padding-bottom: 8px; font-size: 1.05rem; }
+        #friendsPage { background: rgba(16, 20, 26, 0.9); backdrop-filter: blur(10px); padding: 20px; border-radius: 18px; border: 2px solid var(--blue-team); max-width: 720px; max-height: 80dvh; overflow-y:auto; margin-bottom: 58px; }
+        .friend-section { background: rgba(13, 17, 23, 0.85); padding: 14px; border-radius: 12px; margin-bottom: 12px; text-align: left; border: 1px solid #30363d; }
+        .friend-section h3 { margin-top: 0; color: var(--gold); border-bottom: 1px solid #30363d; padding-bottom: 6px; font-size: 1rem; }
         .friend-list { list-style: none; padding: 0; margin: 0; }
-        .friend-item { display: flex; justify-content: space-between; align-items: center; background: #161b22; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #30363d; gap: 8px; flex-wrap: wrap; }
-        .search-box { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
-        .search-box input { flex: 1; min-width: 180px; padding: 11px; border-radius: 8px; border: 1px solid #30363d; background: #161b22; color: #fff; font-size: 0.95rem; }
+        .friend-item { display: flex; justify-content: space-between; align-items: center; background: #161b22; padding: 9px 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #30363d; gap: 8px; flex-wrap: wrap; }
+        .search-box { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
+        .search-box input { flex: 1; min-width: 180px; padding: 10px; border-radius: 8px; border: 1px solid #30363d; background: #161b22; color: #fff; font-size: 0.92rem; }
 
         /* --- TURNUVA SAYFASI --- */
-        #tournamentPage { background: rgba(16, 20, 26, 0.9); backdrop-filter: blur(10px); padding: 28px; border-radius: 18px; border: 2px solid var(--gold); max-width: 620px; margin-bottom: 50px; }
-        .tournament-bracket { background: #0d1117; padding: 20px; border-radius: 12px; margin-bottom: 20px; border: 1px solid #30363d; }
-        .bracket-stage { font-size: 1.4rem; font-weight: bold; margin-bottom: 12px; color: var(--gold); }
-        .bracket-match { font-size: 1.15rem; background: #161b22; padding: 15px; border-radius: 10px; border: 1px dashed #8b949e; }
+        #tournamentPage { background: rgba(16, 20, 26, 0.9); backdrop-filter: blur(10px); padding: 24px; border-radius: 18px; border: 2px solid var(--gold); max-width: 620px; margin-bottom: 58px; }
+        .tournament-bracket { background: #0d1117; padding: 18px; border-radius: 12px; margin-bottom: 16px; border: 1px solid #30363d; }
+        .bracket-stage { font-size: 1.35rem; font-weight: bold; margin-bottom: 10px; color: var(--gold); }
+        .bracket-match { font-size: 1.1rem; background: #161b22; padding: 14px; border-radius: 10px; border: 1px dashed #8b949e; }
 
         /* --- MAĞAZA --- */
-        #shopPage { max-height: 82dvh; overflow-y: auto; padding: 16px 22px; background: rgba(16, 20, 26, 0.92); backdrop-filter: blur(10px); border-radius: 18px; border: 2px solid #30363d; margin-bottom: 50px; }
+        #shopPage { max-height: 80dvh; overflow-y: auto; padding: 14px 18px; background: rgba(16, 20, 26, 0.92); backdrop-filter: blur(10px); border-radius: 18px; border: 2px solid #30363d; margin-bottom: 58px; }
         #shopPage::-webkit-scrollbar { width: 6px; } #shopPage::-webkit-scrollbar-thumb { background: var(--blue-team); border-radius: 5px; }
-        .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; width: 100%; margin-bottom: 20px; }
-        .shop-item { background: #0d1117; padding: 14px; border-radius: 12px; border: 2px solid #30363d; display: flex; flex-direction: column; align-items: center; transition: all 0.2s; text-align: center; }
+        .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; width: 100%; margin-bottom: 16px; }
+        .shop-item { background: #0d1117; padding: 12px; border-radius: 12px; border: 2px solid #30363d; display: flex; flex-direction: column; align-items: center; transition: all 0.2s; text-align: center; }
         .shop-item.purchased { border-color: #238636; }
-        .item-photo { font-size: 2.8rem; margin-bottom: 6px; }
-        .item-name { font-weight: bold; font-size: 1.05rem; margin-bottom: 4px; color: #fff; }
-        .item-desc { color: #8b949e; font-size: 0.8rem; margin-bottom: 8px; height: 44px; overflow: hidden; }
-        .item-price { color: var(--gold); font-weight: bold; font-size: 1.1rem; margin-bottom: 8px; }
+        .item-photo { font-size: 2.5rem; margin-bottom: 5px; }
+        .item-name { font-weight: bold; font-size: 1rem; margin-bottom: 4px; color: #fff; }
+        .item-desc { color: #8b949e; font-size: 0.78rem; margin-bottom: 8px; height: 40px; overflow: hidden; }
+        .item-price { color: var(--gold); font-weight: bold; font-size: 1.05rem; margin-bottom: 8px; }
 
         /* --- OYUN ALANI --- */
-        #gamePage { width: 100vw; max-width: 900px; height: 100dvh; justify-content: center; padding: 6px; }
+        #gamePage { width: 100vw; max-width: 900px; height: 100dvh; justify-content: center; padding: 4px; }
         #gameCanvasContainer {
-            position: relative; width: 100%; max-width: 820px; aspect-ratio: 8 / 5; max-height: 82dvh;
+            position: relative; width: 100%; max-width: 820px; aspect-ratio: 8 / 5; max-height: 86dvh;
             box-shadow: 0 15px 40px rgba(0, 255, 100, 0.25); border: 3px solid #fff; border-radius: 12px; overflow: hidden;
         }
         #gameCanvas { width: 100%; height: 100%; background: radial-gradient(circle, var(--field-inner) 0%, var(--field-outer) 100%); display: block; }
         
         .game-ui-overlay {
-            position: absolute; top: 10px; left: 12px; right: 12px;
+            position: absolute; top: 8px; left: 10px; right: 10px;
             display: flex; justify-content: space-between; align-items: flex-start; pointer-events: none; z-index: 5;
         }
         .player-hud-side { position: relative; display: flex; flex-direction: column; }
         .player-hud-side.right { align-items: flex-end; }
-        .name-and-bubble { display: flex; align-items: center; gap: 8px; position: relative; }
+        .name-and-bubble { display: flex; align-items: center; gap: 6px; position: relative; }
         .player-hud-side.right .name-and-bubble { flex-direction: row-reverse; }
 
-        .game-score { font-size: clamp(1.6rem, 4.5vw, 2.5rem); font-weight: 900; text-shadow: 2px 2px 6px rgba(0,0,0,0.8); line-height: 1.1; }
-        .team-name-board { font-size: clamp(0.8rem, 2.2vw, 1.05rem); color: #fff; text-shadow: 1px 1px 4px #000; background: rgba(0,0,0,0.55); padding: 4px 10px; border-radius: 8px; white-space: nowrap; }
+        .game-score { font-size: clamp(1.5rem, 4.2vw, 2.4rem); font-weight: 900; text-shadow: 2px 2px 6px rgba(0,0,0,0.8); line-height: 1.1; }
+        .team-name-board { font-size: clamp(0.75rem, 2vw, 1rem); color: #fff; text-shadow: 1px 1px 4px #000; background: rgba(0,0,0,0.55); padding: 3px 8px; border-radius: 8px; white-space: nowrap; }
         #playerScoreBoard { color: #79c0ff; text-align: left; }
         #aiScoreBoard { color: #ff7b72; text-align: right; }
-        .ai-stars { color: var(--gold); font-size: 0.85rem; }
+        .ai-stars { color: var(--gold); font-size: 0.8rem; }
 
-        .center-hud { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-        #gameTimer { font-size: clamp(1.2rem, 3.5vw, 1.85rem); font-weight: 900; background: rgba(255,255,255,0.95); color: #0d1117; padding: 3px 16px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
+        .center-hud { display: flex; flex-direction: column; align-items: center; gap: 3px; }
+        #gameTimer { font-size: clamp(1.1rem, 3.2vw, 1.8rem); font-weight: 900; background: rgba(255,255,255,0.95); color: #0d1117; padding: 2px 14px; border-radius: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.4); }
         #gameTimer.urgent { background: #ff0844; color: #fff; animation: pulseUrgent 0.6s infinite alternate; }
         @keyframes pulseUrgent { from { transform: scale(1); } to { transform: scale(1.08); } }
         
         #pingBadge {
             display: none; background: rgba(13, 17, 23, 0.82); color: #38ef7d;
-            border: 1px solid rgba(56, 239, 125, 0.4); padding: 2px 10px; border-radius: 12px;
-            font-size: 0.78rem; font-weight: 800; letter-spacing: 0.5px;
+            border: 1px solid rgba(56, 239, 125, 0.4); padding: 2px 9px; border-radius: 12px;
+            font-size: 0.72rem; font-weight: 800; letter-spacing: 0.5px;
         }
         #ballSpeedBadge {
-            background: rgba(0,0,0,0.5); color: #ffd700; padding: 2px 10px;
-            border-radius: 10px; font-size: 0.72rem; font-weight: bold;
+            background: rgba(0,0,0,0.5); color: #ffd700; padding: 2px 9px;
+            border-radius: 10px; font-size: 0.7rem; font-weight: bold;
         }
 
         /* BRAWL STARS TARZI HIZLI KONUŞMA BALONCUĞU */
         .brawl-bubble {
             display: none; position: relative; background: #ffffff; color: #111111;
-            font-weight: 900; font-size: clamp(0.78rem, 2vw, 0.95rem);
-            padding: 6px 12px; border-radius: 14px; border: 3px solid #111111;
+            font-weight: 900; font-size: clamp(0.75rem, 1.9vw, 0.92rem);
+            padding: 5px 10px; border-radius: 12px; border: 3px solid #111111;
             box-shadow: 0 4px 0 #111111, 0 6px 15px rgba(0,0,0,0.5);
-            max-width: 210px; word-wrap: break-word; text-align: left; z-index: 20;
+            max-width: 190px; word-wrap: break-word; text-align: left; z-index: 20;
             animation: brawlPopIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
         }
         .brawl-bubble.left-tail::before {
@@ -424,41 +483,46 @@
 
         /* ONLINE SOHBET BAR */
         #onlineChatControls {
-            display: none; position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+            display: none; position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%);
             z-index: 25; align-items: center; gap: 6px;
         }
         .chat-toggle-btn {
             background: #ffd700; color: #111; border: 3px solid #111; border-radius: 50%;
-            width: 44px; height: 44px; font-size: 1.3rem; font-weight: 900; cursor: pointer;
+            width: 40px; height: 40px; font-size: 1.2rem; font-weight: 900; cursor: pointer;
             box-shadow: 0 4px 0 #111; display: flex; align-items: center; justify-content: center;
         }
         .chat-toggle-btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #111; }
         #chatInputBox {
-            display: none; background: rgba(13, 17, 23, 0.92); padding: 5px 8px;
+            display: none; background: rgba(13, 17, 23, 0.92); padding: 4px 8px;
             border-radius: 24px; border: 2px solid #ffd700; gap: 6px; align-items: center;
         }
         #chatInputBox.open { display: flex; }
         #onlineChatInput {
             background: transparent; border: none; color: #fff; outline: none;
-            font-size: 0.95rem; font-weight: bold; width: clamp(130px, 32vw, 230px); padding: 4px 8px;
+            font-size: 0.9rem; font-weight: bold; width: clamp(120px, 30vw, 220px); padding: 4px 6px;
         }
         .chat-send-btn {
             background: #38ef7d; color: #000; border: none; border-radius: 16px;
-            padding: 6px 12px; font-weight: 900; font-size: 0.85rem; cursor: pointer;
+            padding: 5px 10px; font-weight: 900; font-size: 0.8rem; cursor: pointer;
         }
 
-        /* MOBİL DOKUNMATİK OK KONTROLLERİ */
+        /* ÖZELLEŞTİRİLEBİLİR DOKUNMATİK OK KONTROLLERİ (ALT / ÜST & BOYUT) */
         .mobile-touch-pad {
-            position: absolute; bottom: 12px; z-index: 15; display: flex; flex-direction: column; gap: 10px;
+            position: absolute; z-index: 15; display: none; flex-direction: column; gap: 10px;
+            bottom: 12px; top: auto;
         }
-        #touchPadLeft { left: 14px; }
-        #touchPadRight { right: 14px; display: none; }
+        .mobile-touch-pad.pos-top {
+            top: 64px; bottom: auto;
+        }
+        #touchPadLeft { left: 12px; }
+        #touchPadRight { right: 12px; }
 
         .touch-arrow-btn {
-            width: clamp(54px, 11vw, 68px); height: clamp(54px, 11vw, 68px);
+            width: var(--touch-btn-size); height: var(--touch-btn-size);
             border-radius: 50%; background: rgba(255, 255, 255, 0.22);
             border: 3px solid rgba(255, 255, 255, 0.65); color: #fff;
-            font-size: 1.6rem; font-weight: 900; display: flex; align-items: center; justify-content: center;
+            font-size: calc(var(--touch-btn-size) * 0.42); font-weight: 900;
+            display: flex; align-items: center; justify-content: center;
             backdrop-filter: blur(4px); cursor: pointer; user-select: none; touch-action: none;
             box-shadow: 0 4px 12px rgba(0,0,0,0.4); transition: background 0.1s, transform 0.1s;
         }
@@ -469,23 +533,37 @@
             background: rgba(255, 8, 68, 0.75);
         }
 
-        .mode-badge { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); color: #fff; padding: 4px 14px; border-radius: 20px; font-weight: bold; display: none; z-index: 10; font-size: 0.78rem; white-space: nowrap; }
+        .mode-badge { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); color: #fff; padding: 3px 12px; border-radius: 20px; font-weight: bold; display: none; z-index: 10; font-size: 0.74rem; white-space: nowrap; }
         #watchModeBadge { background: var(--purple); }
         #twoPlayerBadge { background: #ffaa00; color: #111; }
 
         /* --- MODALLAR --- */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(4px); padding: 15px; }
-        .modal { background: #161b22; padding: 24px; border-radius: 16px; border: 2px solid #30363d; text-align: center; width: 100%; max-width: 500px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); }
-        .modal h2 { margin-top: 0; font-size: 1.75rem; }
-        #matchResultModalText { font-size: 1.08rem; margin-bottom: 20px; color: #c9d1d9; line-height: 1.5; }
-        .custom-input { width: 90%; padding: 12px; margin-bottom: 18px; background: #0d1117; border: 1px solid #30363d; color: #fff; border-radius: 10px; font-size: 1.1rem; text-align: center; }
-        .countdown-circle { font-size: 2.8rem; font-weight: 900; color: var(--gold); margin: 12px 0; text-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(4px); padding: 12px; }
+        .modal { background: #161b22; padding: 20px; border-radius: 16px; border: 2px solid #30363d; text-align: center; width: 100%; max-width: 500px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); max-height: 92dvh; overflow-y: auto; }
+        .modal h2 { margin-top: 0; font-size: 1.55rem; }
+        #matchResultModalText { font-size: 1.02rem; margin-bottom: 16px; color: #c9d1d9; line-height: 1.5; }
+        .custom-input { width: 90%; padding: 11px; margin-bottom: 16px; background: #0d1117; border: 1px solid #30363d; color: #fff; border-radius: 10px; font-size: 1.05rem; text-align: center; }
+        .countdown-circle { font-size: 2.6rem; font-weight: 900; color: var(--gold); margin: 10px 0; text-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
 
-        @media (max-width: 650px) {
-            .menu-actions { grid-template-columns: 1fr; }
-            .mailbox-layout { grid-template-columns: 1fr; height: 60dvh; }
-            .mailbox-contacts { max-height: 120px; flex-direction: row; overflow-x: auto; }
-            .contact-card { min-width: 145px; flex-direction: column; align-items: flex-start; gap: 4px; }
+        /* MOBİL EKRANLARA ÖZEL KOMPAKT AYARLAR */
+        @media (max-width: 768px) {
+            .theme-btn { display: none; }
+            .top-right-bar { top: 6px; right: 6px; padding: 4px 8px; gap: 4px; }
+            .top-pill-btn { padding: 4px 8px; font-size: 0.72rem; }
+            #mainMenuPage { padding: 12px; max-height: 76dvh; margin-bottom: 62px; }
+            .header { font-size: 1.75rem; margin-bottom: 6px; }
+            .career-stats-bar { padding: 6px; margin-bottom: 8px; }
+            .team-profile { margin-bottom: 10px; }
+            .menu-actions { grid-template-columns: 1fr 1fr; gap: 6px; }
+            .menu-actions .btn { padding: 9px 8px; margin: 0; font-size: 0.76rem; }
+            #ballSpeedBadge { display: none; }
+            .dock-ball-btn { width: 46px; height: 46px; font-size: 1.5rem; }
+            .dock-label { font-size: 0.62rem; padding: 2px 7px; }
+            .bottom-ball-dock { gap: 12px; bottom: 6px; }
+            .mailbox-layout { grid-template-columns: 1fr; height: 58dvh; }
+            .mailbox-contacts { max-height: 110px; flex-direction: row; overflow-x: auto; }
+            .contact-card { min-width: 140px; flex-direction: column; align-items: flex-start; gap: 4px; }
+            #gameCanvasContainer { max-height: 88dvh; border-width: 2px; }
         }
     </style>
 </head>
@@ -508,8 +586,8 @@
     <!-- SÜRÜKLENEBİLİR EKRAN WIDGET'LARI -->
     <div id="widgetClock" class="screen-widget" style="top: 14px; left: 14px;">
         <div class="widget-title">🕒 Canlı Saat</div>
-        <div class="widget-main-val" id="widgetClockTime">12:00:00</div>
-        <div class="widget-sub-val" id="widgetClockDate">13 Aralık 2026</div>
+        <div class="widget-main-val" id="widgetClockTime">18:00:00</div>
+        <div class="widget-sub-val" id="widgetClockDate">14 Aralık 2026</div>
     </div>
 
     <div id="widgetStats" class="screen-widget" style="top: 98px; left: 14px;">
@@ -536,9 +614,55 @@
         <button class="top-pill-btn" onclick="toggleThemeCustomizer()">🎨 Özelleştir</button>
     </div>
 
-    <!-- GELİŞMİŞ TEMA, FOTOĞRAF & WIDGET ÖZELLEŞTİRME PANELİ -->
+    <!-- GELİŞMİŞ TEMA, RAKET RENGİ, KONTROL TUŞLARI, GOL YAZISI & WIDGET PANELİ -->
     <div id="themeCustomizerPanel">
-        <div class="panel-sec-title" style="margin-top:0;">🖼️ Fotoğraf Arka Planı</div>
+        <div class="panel-sec-title" style="margin-top:0;">🏓 Raket Rengi & Görünümü</div>
+        <div class="racket-preview-bar">
+            <span style="font-size:0.78rem; color:#c9d1d9;">Canlı Raket Önizleme:</span>
+            <div style="display:flex; align-items:center; gap:10px;">
+                <div id="racketPreviewStick" class="racket-preview-stick" style="background:#4facfe; box-shadow:0 0 12px #4facfe;"></div>
+                <input type="color" id="custP1Color" value="#4facfe" oninput="applyCustomColors()" title="Özel Raket Rengi Seç">
+            </div>
+        </div>
+        <div class="racket-swatches">
+            <div class="racket-swatch" style="background:#4facfe;" onclick="setQuickRacketColor('#4facfe')" title="Buz Mavisi"></div>
+            <div class="racket-swatch" style="background:#38ef7d;" onclick="setQuickRacketColor('#38ef7d')" title="Neon Yeşil"></div>
+            <div class="racket-swatch" style="background:#ffd700;" onclick="setQuickRacketColor('#ffd700')" title="Altın Sarısı"></div>
+            <div class="racket-swatch" style="background:#ff0844;" onclick="setQuickRacketColor('#ff0844')" title="Yakut Kırmızı"></div>
+            <div class="racket-swatch" style="background:#d946ef;" onclick="setQuickRacketColor('#d946ef')" title="Siber Mor"></div>
+            <div class="racket-swatch" style="background:#ff6b00;" onclick="setQuickRacketColor('#ff6b00')" title="Alev Turuncu"></div>
+            <div class="racket-swatch" style="background:#ffffff;" onclick="setQuickRacketColor('#ffffff')" title="Saf Beyaz"></div>
+            <div class="racket-swatch" style="background:#00f2fe;" onclick="setQuickRacketColor('#00f2fe')" title="Turkuaz"></div>
+        </div>
+        <div class="custom-row">
+            <span>Rakip Raket Rengi:</span>
+            <input type="color" id="custP2Color" value="#ff0844" oninput="applyCustomColors()">
+        </div>
+
+        <div class="panel-sec-title">🎮 Ok Tuşları & Kontroller</div>
+        <div class="custom-row">
+            <span>Ekranda Ok Tuşları:</span>
+            <input type="checkbox" id="toggleTouchArrows" onchange="updateTouchArrowSettings()">
+        </div>
+        <div class="custom-row">
+            <span>Tuş Konumu:</span>
+            <select id="touchArrowPosSelect" onchange="updateTouchArrowSettings()">
+                <option value="bottom">Aşağıda (Alt)</option>
+                <option value="top">Yukarıda (Üst)</option>
+            </select>
+        </div>
+        <div class="custom-row">
+            <span>Tuş Boyutu (<span id="touchSizeLabel">62</span>px):</span>
+            <input type="range" id="touchArrowSizeRange" min="42" max="92" value="62" style="width:110px;" oninput="updateTouchArrowSettings()">
+        </div>
+
+        <div class="panel-sec-title">⚽ Gol Anları Yazı Boyutu</div>
+        <div class="custom-row">
+            <span>Yazı Ölçeği (%<span id="epicScaleLabel">100</span>):</span>
+            <input type="range" id="epicBannerScaleRange" min="60" max="155" value="100" style="width:110px;" oninput="updateEpicBannerScale()">
+        </div>
+
+        <div class="panel-sec-title">🖼️ Fotoğraf Arka Planı</div>
         <label class="photo-upload-label" for="bgPhotoFileInput">📁 Cihazdan Fotoğraf Seç</label>
         <input type="file" id="bgPhotoFileInput" accept="image/*" style="display:none;" onchange="handleBgPhotoUpload(event)">
         <div class="custom-row">
@@ -564,22 +688,14 @@
             <input type="text" id="customWidgetNoteInput" placeholder="Widget notunu yaz..." maxlength="35" style="width:100%; padding:5px 8px; border-radius:6px; border:1px solid #30363d; background:#0d1117; color:#fff; font-size:0.8rem;" oninput="updateWidgetNoteText(this.value)">
         </div>
 
-        <div class="panel-sec-title">🎨 Saha & Raket Renkleri</div>
+        <div class="panel-sec-title">🎨 Saha & Arka Plan Renkleri</div>
         <div class="custom-row">
             <span>Arka Plan Rengi:</span>
-            <input type="color" id="custBgColor" value="#0f291e" onchange="applyCustomColors()">
+            <input type="color" id="custBgColor" value="#0f291e" oninput="applyCustomColors()">
         </div>
         <div class="custom-row">
             <span>Saha Çimi Rengi:</span>
-            <input type="color" id="custFieldColor" value="#279b5a" onchange="applyCustomColors()">
-        </div>
-        <div class="custom-row">
-            <span>Senin Raket Rengin:</span>
-            <input type="color" id="custP1Color" value="#4facfe" onchange="applyCustomColors()">
-        </div>
-        <div class="custom-row">
-            <span>Rakip Raket Rengi:</span>
-            <input type="color" id="custP2Color" value="#ff0844" onchange="applyCustomColors()">
+            <input type="color" id="custFieldColor" value="#279b5a" oninput="applyCustomColors()">
         </div>
         <div class="custom-row">
             <span>Arka Plan Gol Animasyonu:</span>
@@ -592,28 +708,24 @@
     <div id="mailboxModal" class="modal-overlay">
         <div class="modal" style="max-width: 720px; border-color: var(--blue-team);">
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
-                <h2 style="color:var(--blue-team); margin:0; font-size:1.45rem;">📬 Şifreli Firebase Mailbox</h2>
-                <span style="font-size:0.78rem; color:#38ef7d;">🔒 Uçtan Uca Kriptolu REST API</span>
+                <h2 style="color:var(--blue-team); margin:0; font-size:1.4rem;">📬 Şifreli Firebase Mailbox</h2>
+                <span style="font-size:0.75rem; color:#38ef7d;">🔒 Uçtan Uca Kriptolu REST API</span>
             </div>
 
-            <!-- YENİ KİŞİ EKLEME / KOD İLE MESAJ BAŞLATMA -->
             <div class="mailbox-add-bar">
-                <input type="text" id="newMailboxPeerInput" placeholder="Oyuncu Davet Kodu girerek sohbet başlat (örn: ahmet-1234)...">
+                <input type="text" id="newMailboxPeerInput" placeholder="Oyuncu Davet Kodu girerek sohbet başlat...">
                 <button class="btn btn-small btn-gold" style="margin:0;" onclick="addManualMailboxContact()">+ Kişi Ekle</button>
             </div>
 
             <div class="mailbox-layout">
-                <!-- SOL: OYNANAN KİŞİLER LİSTESİ -->
                 <div class="mailbox-contacts" id="mailboxContactsList"></div>
-
-                <!-- SAĞ: FIREBASE CANLI MESAJLAŞMA ALANI -->
                 <div class="mailbox-chat-pane">
                     <div class="mailbox-chat-header">
                         <span id="mailboxActiveChatTitle">Bir oyuncu seçin</span>
                         <button class="btn btn-small btn-green" id="mailboxInviteMatchBtn" style="display:none; padding:4px 9px; font-size:0.72rem;" onclick="inviteSelectedMailboxUser()">⚔️ Maça Davet Et</button>
                     </div>
                     <div class="mailbox-messages-feed" id="mailboxMessagesFeed">
-                        <div style="color:#8b949e; font-size:0.85rem; margin:auto; text-align:center;">Sol taraftan daha önce oynadığın bir oyuncuya tıkla veya yukarıdan kod girerek mesaj gönder.</div>
+                        <div style="color:#8b949e; font-size:0.84rem; margin:auto; text-align:center;">Sol taraftan daha önce oynadığın bir oyuncuya tıkla veya yukarıdan kod girerek mesaj gönder.</div>
                     </div>
                     <div class="mailbox-compose" id="mailboxComposeBar" style="display:none;">
                         <input type="text" id="mailboxMsgInput" maxlength="200" placeholder="Şifreli mesajını yaz..." onkeydown="if(event.key==='Enter') sendMailboxMessage()">
@@ -626,20 +738,71 @@
         </div>
     </div>
 
-    <!-- ALT ORTA SABİT TOP SİMGESİ (MAÇ GEÇMİŞİ VE MÜTHİŞ GOL ANLARI) -->
+    <!-- ALT ORTA SABİT BAR: MÜTHİŞ ANLAR + GERÇEK OYUNCULU TURNUVA ARENA -->
     <div class="bottom-ball-dock" id="bottomBallDock">
-        <button class="dock-ball-btn" onclick="openMatchHistoryModal()" title="Oynanan Maçlar ve Müthiş Gol Anları">
-            ⚽
-            <span class="dock-badge-count" id="historyCountBadge">0</span>
-        </button>
-        <div class="dock-label">Maçlar & Gol Anları</div>
+        <div class="dock-item-wrap">
+            <button class="dock-ball-btn" onclick="openMatchHistoryModal()" title="Oynanan Maçlar ve Müthiş Gol Anları">
+                ⚽
+                <span class="dock-badge-count" id="historyCountBadge">0</span>
+            </button>
+            <div class="dock-label">Müthiş Anlar</div>
+        </div>
+        <div class="dock-item-wrap">
+            <button class="dock-ball-btn dock-trophy-btn" onclick="openScheduledTournamentsModal()" title="Gerçek Online Lig Turnuvaları">
+                🏆
+                <span class="dock-badge-count" style="background:#238636;" id="liveArenaBadge">CANLI</span>
+            </button>
+            <div class="dock-label">Turnuvalar</div>
+        </div>
+    </div>
+
+    <!-- %100 GERÇEK OYUNCULU TURNUVA MODALI -->
+    <div id="scheduledTournamentsModal" class="modal-overlay">
+        <div class="modal" style="border-color: var(--gold); max-width: 620px;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px; flex-wrap:wrap; gap:6px;">
+                <h2 style="color:var(--gold); margin:0; font-size:1.35rem;">🏆 Gerçek Online Turnuvalar</h2>
+                <div style="display:flex; align-items:center; gap:6px;">
+                    <span style="font-size:0.75rem; color:#38ef7d; font-weight:bold;" id="firebaseSyncStatus">● Firebase Canlı</span>
+                    <span style="font-size:0.8rem; color:#fff; font-weight:bold;" id="arenaCurrentClock">Saat: 18:00</span>
+                </div>
+            </div>
+            <p style="color:#8b949e; font-size:0.79rem; margin-top:0; margin-bottom:10px;">
+                Katılımcılar <b>Firebase</b> üzerinde kalıcı saklanır ve maçlar <b>PeerJS P2P</b> ile oynanır. Sayfayı yenilesen bile kaydın silinmez!
+            </p>
+
+            <div class="league-tabs">
+                <button class="league-tab-btn" id="tabAcemi" onclick="selectArenaLeague('acemi')">🌱 Acemi Ligi<br><small style="font-weight:normal;">14:00 - 16:00</small></button>
+                <button class="league-tab-btn" id="tabSuper" onclick="selectArenaLeague('super')">🔥 Süper Lig<br><small style="font-weight:normal;">16:00 - 18:00</small></button>
+                <button class="league-tab-btn active" id="tabAksam" onclick="selectArenaLeague('aksam')">⚡ Akşam Kupası<br><small style="font-weight:normal;">18:00 - 19:00</small></button>
+                <button class="league-tab-btn" id="tabSampiyonlar" onclick="selectArenaLeague('sampiyonlar')">👑 Şampiyonlar<br><small style="font-weight:normal;">20:00 - 22:00</small></button>
+            </div>
+
+            <div class="arena-info-box" id="arenaLeagueDetailsBox"></div>
+
+            <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px;">
+                <button class="btn btn-small btn-gold" id="arenaJoinOrPlayBtn" onclick="handleArenaActionBtn()">Turnuvaya Katıl</button>
+                <button class="btn btn-small" onclick="selectArenaLeague(selectedArenaLeagueId)">🔄 Listeyi Yenile</button>
+                <button class="btn btn-small btn-red" onclick="closeScheduledTournamentsModal()">Kapat</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GERÇEK TURNUVA RAKİP ARAMA MODALI -->
+    <div id="arenaMatchmakingModal" class="modal-overlay">
+        <div class="modal" style="border-color: var(--gold);">
+            <h2 style="color:var(--gold);" id="arenaSearchTitle">🏆 Turnuva Rakibi Aranıyor...</h2>
+            <p id="arenaSearchStatusText" style="color:#c9d1d9; font-size:0.92rem;">Turnuvadaki puanına en yakın gerçek oyuncu bekleniyor...</p>
+            <div class="countdown-circle" id="arenaSearchTimer">45</div>
+            <p style="font-size: 0.8rem; color: #8b949e;">Gerçek bir oyuncu havuza girdiğinde eşleşme P2P olarak otomatik başlayacaktır.</p>
+            <button class="btn btn-red" onclick="cancelArenaMatchmaking()">Beklemeyi İptal Et</button>
+        </div>
     </div>
 
     <!-- MAÇ GEÇMİŞİ VE MÜTHİŞ GOL ANLARI MODALI -->
     <div id="matchHistoryModal" class="modal-overlay">
         <div class="modal" style="border-color: var(--gold); max-width: 540px;">
             <h2 style="color:var(--gold); margin-bottom: 6px;">⚽ Maçlar & Müthiş Gol Anları</h2>
-            <p style="color:#8b949e; font-size:0.86rem; margin-top:0; margin-bottom:14px;">Oynadığın maçların skorları, bilgileri ve unutulmaz gol anıların</p>
+            <p style="color:#8b949e; font-size:0.84rem; margin-top:0; margin-bottom:12px;">Oynadığın maçların skorları, bilgileri ve unutulmaz gol anıların</p>
             <div class="history-list" id="matchHistoryList"></div>
             <div style="display:flex; gap:10px; justify-content:center;">
                 <button class="btn btn-small btn-red" onclick="clearMatchHistory()">Geçmişi Temizle</button>
@@ -708,22 +871,22 @@
         </div>
         <div class="menu-actions">
             <button onclick="startSinglePlayer()" class="btn">⚽ Hızlı Maç (Bot)</button>
-            <button onclick="startTwoPlayer()" class="btn btn-gold">👥 2 Kişilik (Aynı Cihaz)</button>
-            <button onclick="openTournamentMenu()" class="btn btn-purple">🏆 16 Maçlık Turnuva</button>
-            <button onclick="showPage('friendsPage'); refreshFriendsUI();" class="btn btn-green">🌐 Online Multiplayer</button>
-            <button onclick="startWatchMode()" class="btn" style="background:#30363d; color:#fff;">📺 Derbi İzle (Sim)</button>
-            <button onclick="showShop()" class="btn btn-red">🛒 Dev Mağaza (30 Eşya)</button>
+            <button onclick="startTwoPlayer()" class="btn btn-gold">👥 2 Kişilik (Cihaz)</button>
+            <button onclick="openTournamentMenu()" class="btn btn-purple">🏆 16 Maçlık Kupa</button>
+            <button onclick="showPage('friendsPage'); refreshFriendsUI();" class="btn btn-green">🌐 Online Arena</button>
+            <button onclick="startWatchMode()" class="btn" style="background:#30363d; color:#fff;">📺 Derbi İzle</button>
+            <button onclick="showShop()" class="btn btn-red">🛒 Mağaza (30)</button>
         </div>
     </div>
 
     <!-- ONLINE LOBİ SAYFASI -->
     <div id="friendsPage" class="page">
-        <h2 style="color:var(--blue-team); font-size:1.9rem; margin-top:0;">🌐 Online Multiplayer Arena</h2>
+        <h2 style="color:var(--blue-team); font-size:1.7rem; margin-top:0;">🌐 Online Multiplayer Arena</h2>
         
         <div class="friend-section" style="border-color: var(--gold); text-align: center;">
             <h3 style="color: var(--gold); text-align: left;">⚡ Rastgele Maç Bul (30 Sn)</h3>
-            <p style="color:#c9d1d9; font-size: 0.9rem; margin-bottom: 12px;">Aynı anda maç arayan gerçek bir oyuncuyla otomatik eşleş!</p>
-            <button class="btn btn-gold" style="width: 100%; font-size: 1.1rem; padding: 14px;" onclick="startRandomMatchmaking()">🌍 RASTGELE RAKİP BUL</button>
+            <p style="color:#c9d1d9; font-size: 0.88rem; margin-bottom: 10px;">Aynı anda maç arayan gerçek bir oyuncuyla otomatik eşleş!</p>
+            <button class="btn btn-gold" style="width: 100%; font-size: 1rem; padding: 12px;" onclick="startRandomMatchmaking()">🌍 RASTGELE RAKİP BUL</button>
         </div>
 
         <div class="friend-section" style="border-color: #38ef7d;">
@@ -732,7 +895,7 @@
                 <input type="text" id="friendPeerInput" placeholder="Arkadaşının Davet Kodunu Yapıştır...">
                 <button class="btn btn-green" onclick="sendMatchRequest()">İstek Gönder</button>
             </div>
-            <p id="p2pStatusMsg" style="color:#ffaa00; font-size:0.88rem; margin:0;"></p>
+            <p id="p2pStatusMsg" style="color:#ffaa00; font-size:0.85rem; margin:0;"></p>
         </div>
 
         <div class="friend-section">
@@ -745,8 +908,8 @@
 
     <!-- TURNUVA SAYFASI -->
     <div id="tournamentPage" class="page">
-        <h2 style="color: var(--gold); font-size: 2rem; margin-top:0;">🏆 Şampiyonlar Turnuvası</h2>
-        <p style="color: #8b949e; margin-bottom: 18px;">16 dev kulübü sırayla ele ve büyük kupayı kaldır. Kaybedersen elenirsin!</p>
+        <h2 style="color: var(--gold); font-size: 1.8rem; margin-top:0;">🏆 Şampiyonlar Kupası</h2>
+        <p style="color: #8b949e; margin-bottom: 16px;">16 dev kulübü sırayla ele ve büyük kupayı kaldır. Kaybedersen elenirsin!</p>
         <div class="tournament-bracket">
             <div class="bracket-stage" id="tourneyStageName">1. Tur</div>
             <div class="bracket-match">
@@ -756,17 +919,17 @@
             </div>
         </div>
         <div style="display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;">
-            <button onclick="startTournamentMatch()" class="btn btn-gold" style="padding: 14px 32px;">Maça Çık!</button>
-            <button onclick="showPage('mainMenuPage')" class="btn btn-red" style="padding: 14px 32px;">Geri Dön</button>
+            <button onclick="startTournamentMatch()" class="btn btn-gold" style="padding: 12px 28px;">Maça Çık!</button>
+            <button onclick="showPage('mainMenuPage')" class="btn btn-red" style="padding: 12px 28px;">Geri Dön</button>
         </div>
     </div>
 
     <!-- MAĞAZA SAYFASI -->
     <div id="shopPage" class="page">
-        <div class="career-stats-bar" style="margin-bottom: 15px; position: sticky; top: 0; background: #161b22; z-index: 10;">
+        <div class="career-stats-bar" style="margin-bottom: 12px; position: sticky; top: 0; background: #161b22; z-index: 10;">
             <div class="stat-box points"><span class="stat-label">Puan:</span><span id="pointsDisplayShop" class="stat-value">1000</span></div>
             <div class="stat-box money"><span class="stat-label">Bakiye:</span><span id="moneyDisplayShop" class="stat-value">0</span> ₺</div>
-            <button class="btn btn-red" onclick="showPage('mainMenuPage')">Geri Dön</button>
+            <button class="btn btn-red btn-small" onclick="showPage('mainMenuPage')">Geri Dön</button>
         </div>
         <div class="shop-grid" id="shopGrid"></div>
     </div>
@@ -807,13 +970,13 @@
                 <div id="epicGoalBannerSub">Top roket hızıyla ağlarla buluştu!</div>
             </div>
 
-            <!-- MOBİL DOKUNMATİK OK BUTONLARI (SOL RAKET) -->
+            <!-- ÖZELLEŞTİRİLEBİLİR DOKUNMATİK OK BUTONLARI (SOL RAKET) -->
             <div class="mobile-touch-pad" id="touchPadLeft">
                 <button class="touch-arrow-btn" id="btnP1Up" aria-label="Yukarı">▲</button>
                 <button class="touch-arrow-btn" id="btnP1Down" aria-label="Aşağı">▼</button>
             </div>
 
-            <!-- MOBİL DOKUNMATİK OK BUTONLARI (SAĞ RAKET - 2 KİŞİLİK MOD) -->
+            <!-- ÖZELLEŞTİRİLEBİLİR DOKUNMATİK OK BUTONLARI (SAĞ RAKET - 2 KİŞİLİK MOD) -->
             <div class="mobile-touch-pad" id="touchPadRight">
                 <button class="touch-arrow-btn" id="btnP2Up" aria-label="P2 Yukarı">▲</button>
                 <button class="touch-arrow-btn" id="btnP2Down" aria-label="P2 Aşağı">▼</button>
@@ -844,7 +1007,7 @@
 
     <script>
         // ==========================================
-        // ŞİFRELENMİŞ PRO-FUTBOL-2BD1A BAĞLANTISI
+        // ŞİFRELENMİŞ PRO-FUTBOL-2BD1A BAĞLANTISI & AKILLI YEDEKLEME
         // ==========================================
         const _0xCFG = {
             _k: atob("QUl6YVN5Q1BoTGdqVGVVaTY4M2lIZDM0NG1kQm5sQUhjVVg3SlZn"),
@@ -853,21 +1016,31 @@
             _u2: atob("aHR0cHM6Ly9wcm8tZnV0Ym9sLTJiZDFhLWRlZmF1bHQtcnRkYi5ldXJvcGUtd2VzdDEuZmlyZWJhc2VkYXRhYmFzZS5hcHA=")
         };
 
-        let FIREBASE_DB_URL = _0xCFG._u1;
+        let FIREBASE_DB_URL = localStorage.getItem("proFutbol_ActiveFbUrl") || _0xCFG._u1;
 
-        // Hangi sunucu bölgesinin aktif olduğunu otomatik bul (US veya Europe)
-        (async function autoDetectFirebaseRegion() {
-            try {
-                const test1 = await fetch(`${_0xCFG._u1}/.json?shallow=true`);
-                if (test1.status !== 404) {
-                    FIREBASE_DB_URL = _0xCFG._u1;
-                    return;
+        async function firebaseRequest(path, options = {}) {
+            const urls = FIREBASE_DB_URL === _0xCFG._u1 ? [_0xCFG._u1, _0xCFG._u2] : [_0xCFG._u2, _0xCFG._u1];
+            let lastErr = null;
+            for (const baseUrl of urls) {
+                try {
+                    const sep = path.includes('?') ? '&' : '?';
+                    const fullUrl = `${baseUrl}${path}${(!options.method || options.method === 'GET') ? `${sep}t=${Date.now()}` : ''}`;
+                    const res = await fetch(fullUrl, options);
+                    if (res.ok) {
+                        if (FIREBASE_DB_URL !== baseUrl) {
+                            FIREBASE_DB_URL = baseUrl;
+                            localStorage.setItem("proFutbol_ActiveFbUrl", baseUrl);
+                        }
+                        return res;
+                    }
+                    lastErr = new Error("HTTP " + res.status);
+                } catch (e) {
+                    lastErr = e;
                 }
-            } catch (e) {}
-            FIREBASE_DB_URL = _0xCFG._u2;
-        })();
+            }
+            throw lastErr || new Error("Firebase erişim hatası");
+        }
 
-        // Mesajları veritabanında şifreli tutmak için XOR + Base64
         const _MSG_SECRET = "ProFutbol_2bd1a_Sec";
         function encryptMsgText(plain) {
             try {
@@ -900,8 +1073,12 @@
         }
 
         // ==========================================
-        // GELİŞMİŞ TEMA, FOTOĞRAF VE WIDGET SİSTEMİ
+        // CİHAZ ALGILAMA & ÖZELLEŞTİRİLEBİLİR AYARLAR
         // ==========================================
+        function isMobileDevice() {
+            return ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || (window.innerWidth <= 820);
+        }
+
         let customVisuals = {
             bgColor: null,
             bgPhoto: null,
@@ -910,6 +1087,10 @@
             p1Color: "#4facfe",
             p2Color: "#ff0844",
             showBgAnim: true,
+            showTouchArrows: isMobileDevice(),
+            touchArrowPosition: "bottom",
+            touchArrowSize: 62,
+            epicBannerScale: 1.0,
             widgets: {
                 widgetClock: false,
                 widgetStats: false,
@@ -918,6 +1099,59 @@
             widgetNoteText: "Şampiyonluk hedefi!",
             widgetPositions: {}
         };
+
+        function setQuickRacketColor(hexColor) {
+            document.getElementById("custP1Color").value = hexColor;
+            applyCustomColors();
+        }
+
+        function updateRacketPreviewUI(hexColor) {
+            const stick = document.getElementById("racketPreviewStick");
+            if(stick) {
+                stick.style.background = hexColor;
+                stick.style.boxShadow = `0 0 12px ${hexColor}`;
+            }
+        }
+
+        function applyTouchArrowVisuals() {
+            const leftPad = document.getElementById("touchPadLeft");
+            const rightPad = document.getElementById("touchPadRight");
+            const showArrows = !!customVisuals.showTouchArrows;
+            const posTop = (customVisuals.touchArrowPosition === "top");
+            const sizePx = (customVisuals.touchArrowSize || 62) + "px";
+
+            document.documentElement.style.setProperty('--touch-btn-size', sizePx);
+
+            if(posTop) {
+                leftPad.classList.add("pos-top");
+                rightPad.classList.add("pos-top");
+            } else {
+                leftPad.classList.remove("pos-top");
+                rightPad.classList.remove("pos-top");
+            }
+
+            if(isGameRunning) {
+                leftPad.style.display = (!isWatchMode && showArrows) ? "flex" : "none";
+                rightPad.style.display = (isTwoPlayer && showArrows) ? "flex" : "none";
+            }
+        }
+
+        function updateTouchArrowSettings() {
+            customVisuals.showTouchArrows = document.getElementById("toggleTouchArrows").checked;
+            customVisuals.touchArrowPosition = document.getElementById("touchArrowPosSelect").value;
+            customVisuals.touchArrowSize = parseInt(document.getElementById("touchArrowSizeRange").value, 10);
+            document.getElementById("touchSizeLabel").innerText = customVisuals.touchArrowSize;
+            applyTouchArrowVisuals();
+            saveCustomVisuals();
+        }
+
+        function updateEpicBannerScale() {
+            const val = parseInt(document.getElementById("epicBannerScaleRange").value, 10);
+            customVisuals.epicBannerScale = val / 100;
+            document.getElementById("epicScaleLabel").innerText = val;
+            document.documentElement.style.setProperty('--epic-banner-scale', customVisuals.epicBannerScale);
+            saveCustomVisuals();
+        }
 
         function changeTheme(themeName, btnEl) {
             customVisuals.bgColor = null;
@@ -1004,7 +1238,7 @@
         function updateWidgetStatsData() {
             const hist = playerData.matchHistory || [];
             const total = hist.length;
-            const wins = hist.filter(m => m.outcome && (m.outcome.includes("KAZANDIN") || m.outcome.includes("ZAFER") || m.outcome.includes("ŞAMPİYON"))).length;
+            const wins = hist.filter(m => m.outcome && (m.outcome.includes("KAZANDIN") || m.outcome.includes("ZAFER") || m.outcome.includes("ŞAMPİYON") || m.outcome.includes("(1)"))).length;
             const rate = total > 0 ? Math.round((wins / total) * 100) : 0;
             document.getElementById("widgetWinRate").innerText = `%${rate} Galibiyet`;
             document.getElementById("widgetMatchCount").innerText = `${total} Maç • ${wins} Galibiyet`;
@@ -1056,6 +1290,8 @@
                 const now = new Date();
                 document.getElementById("widgetClockTime").innerText = now.toLocaleTimeString('tr-TR');
                 document.getElementById("widgetClockDate").innerText = now.toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+                const arenaClock = document.getElementById("arenaCurrentClock");
+                if(arenaClock) arenaClock.innerText = "Saat: " + now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' });
             }, 1000);
         }
 
@@ -1070,6 +1306,7 @@
             customVisuals.p1Color = p1c;
             customVisuals.p2Color = p2c;
 
+            updateRacketPreviewUI(p1c);
             document.body.style.background = `radial-gradient(circle at center, ${bg} 0%, #050709 100%)`;
             document.documentElement.style.setProperty('--field-inner', field);
             document.documentElement.style.setProperty('--field-outer', adjustColorBrightness(field, -35));
@@ -1089,19 +1326,18 @@
             customVisuals = {
                 bgColor: null, bgPhoto: null, bgPhotoDim: 45,
                 fieldColor: "#279b5a", p1Color: "#4facfe", p2Color: "#ff0844", showBgAnim: true,
+                showTouchArrows: isMobileDevice(),
+                touchArrowPosition: "bottom",
+                touchArrowSize: 62,
+                epicBannerScale: 1.0,
                 widgets: { widgetClock: false, widgetStats: false, widgetNote: false },
                 widgetNoteText: "Şampiyonluk hedefi!", widgetPositions: {}
             };
-            document.getElementById("custBgColor").value = "#0f291e";
-            document.getElementById("custFieldColor").value = "#279b5a";
-            document.getElementById("custP1Color").value = "#4facfe";
-            document.getElementById("custP2Color").value = "#ff0844";
-            document.getElementById("custBgAnimToggle").checked = true;
-            document.getElementById("toggleWidgetClock").checked = false;
-            document.getElementById("toggleWidgetStats").checked = false;
-            document.getElementById("toggleWidgetNote").checked = false;
-            ['widgetClock', 'widgetStats', 'widgetNote'].forEach(id => document.getElementById(id).style.display = "none");
+            syncCustomizerControlsUI();
             applyBgPhotoLayer();
+            applyTouchArrowVisuals();
+            updateRacketPreviewUI("#4facfe");
+            document.documentElement.style.setProperty('--epic-banner-scale', 1.0);
             document.body.style.background = "";
             document.body.className = "theme-stadium";
             document.documentElement.style.setProperty('--field-inner', "#279b5a");
@@ -1110,6 +1346,31 @@
             p1.color = "#4facfe";
             p2.color = "#ff0844";
             saveCustomVisuals();
+        }
+
+        function syncCustomizerControlsUI() {
+            document.getElementById("toggleTouchArrows").checked = !!customVisuals.showTouchArrows;
+            document.getElementById("touchArrowPosSelect").value = customVisuals.touchArrowPosition || "bottom";
+            document.getElementById("touchArrowSizeRange").value = customVisuals.touchArrowSize || 62;
+            document.getElementById("touchSizeLabel").innerText = customVisuals.touchArrowSize || 62;
+
+            const scalePct = Math.round((customVisuals.epicBannerScale || 1) * 100);
+            document.getElementById("epicBannerScaleRange").value = scalePct;
+            document.getElementById("epicScaleLabel").innerText = scalePct;
+
+            document.getElementById("custBgColor").value = customVisuals.bgColor || "#0f291e";
+            document.getElementById("custFieldColor").value = customVisuals.fieldColor || "#279b5a";
+            document.getElementById("custP1Color").value = customVisuals.p1Color || "#4facfe";
+            document.getElementById("custP2Color").value = customVisuals.p2Color || "#ff0844";
+            document.getElementById("custBgAnimToggle").checked = customVisuals.showBgAnim !== false;
+            updateRacketPreviewUI(customVisuals.p1Color || "#4facfe");
+
+            ['widgetClock', 'widgetStats', 'widgetNote'].forEach(id => {
+                const active = !!(customVisuals.widgets && customVisuals.widgets[id]);
+                document.getElementById(id).style.display = active ? "block" : "none";
+                const chkId = "toggle" + id.charAt(0).toUpperCase() + id.slice(1);
+                if(document.getElementById(chkId)) document.getElementById(chkId).checked = active;
+            });
         }
 
         function adjustColorBrightness(hex, percent) {
@@ -1135,26 +1396,18 @@
                     customVisuals = { ...customVisuals, ...JSON.parse(vis) };
                     if(customVisuals.bgColor) {
                         document.body.style.background = `radial-gradient(circle at center, ${customVisuals.bgColor} 0%, #050709 100%)`;
-                        document.getElementById("custBgColor").value = customVisuals.bgColor;
                     }
                     document.getElementById("bgPhotoDimRange").value = customVisuals.bgPhotoDim || 45;
                     applyBgPhotoLayer();
 
                     document.documentElement.style.setProperty('--field-inner', customVisuals.fieldColor);
                     document.documentElement.style.setProperty('--field-outer', adjustColorBrightness(customVisuals.fieldColor, -35));
-                    document.getElementById("custFieldColor").value = customVisuals.fieldColor;
-                    document.getElementById("custP1Color").value = customVisuals.p1Color;
-                    document.getElementById("custP2Color").value = customVisuals.p2Color;
-                    document.getElementById("custBgAnimToggle").checked = customVisuals.showBgAnim;
+                    document.documentElement.style.setProperty('--epic-banner-scale', customVisuals.epicBannerScale || 1.0);
                     document.getElementById("bgGoalStage").style.display = customVisuals.showBgAnim ? "flex" : "none";
 
-                    if(customVisuals.widgets) {
+                    if(customVisuals.widgets && customVisuals.widgetPositions) {
                         ['widgetClock', 'widgetStats', 'widgetNote'].forEach(id => {
-                            const active = !!customVisuals.widgets[id];
-                            document.getElementById(id).style.display = active ? "block" : "none";
-                            const chkId = "toggle" + id.charAt(0).toUpperCase() + id.slice(1);
-                            if(document.getElementById(chkId)) document.getElementById(chkId).checked = active;
-                            if(customVisuals.widgetPositions && customVisuals.widgetPositions[id]) {
+                            if(customVisuals.widgetPositions[id]) {
                                 document.getElementById(id).style.left = customVisuals.widgetPositions[id].left;
                                 document.getElementById(id).style.top = customVisuals.widgetPositions[id].top;
                                 document.getElementById(id).style.right = "auto";
@@ -1168,6 +1421,8 @@
                     }
                 } catch(e) {}
             }
+            syncCustomizerControlsUI();
+            applyTouchArrowVisuals();
         }
 
         const pages = document.querySelectorAll('.page');
@@ -1263,6 +1518,11 @@
             matchHistory: []
         };
 
+        function getStablePlayerKey() {
+            const rawId = playerData.myPeerId || myPeerId || currentUsername || "guest";
+            return sanitizeFirebaseKey(rawId);
+        }
+
         function loadData() {
             loadCustomVisuals();
             let vaultData = localStorage.getItem("proFutbol_Vault");
@@ -1334,7 +1594,459 @@
         }
 
         // ==========================================
-        // 4. SAF REST API & KRİPTOLU FIREBASE MAILBOX
+        // 4. %100 GERÇEK OYUNCULU & FIREBASE KALICI LİG TURNUVALARI
+        // ==========================================
+        const ARENA_LEAGUES = {
+            acemi: {
+                id: "acemi",
+                name: "🌱 Acemi Ligi",
+                startHour: 14,
+                endHour: 16,
+                prizeMoney: 1500,
+                prizePts: 150
+            },
+            super: {
+                id: "super",
+                name: "🔥 Süper Lig",
+                startHour: 16,
+                endHour: 18,
+                prizeMoney: 4000,
+                prizePts: 350
+            },
+            aksam: {
+                id: "aksam",
+                name: "⚡ Akşam Kupası",
+                startHour: 18,
+                endHour: 19,
+                prizeMoney: 6000,
+                prizePts: 500
+            },
+            sampiyonlar: {
+                id: "sampiyonlar",
+                name: "👑 Şampiyonlar Ligi",
+                startHour: 20,
+                endHour: 22,
+                prizeMoney: 10000,
+                prizePts: 750
+            }
+        };
+
+        let selectedArenaLeagueId = "aksam";
+        let isArenaTournamentMatch = false;
+        let activeArenaLeagueForMatch = null;
+        let arenaPlayersCache = {};
+        let arenaModalRefreshInterval = null;
+
+        let isSearchingArenaMatch = false;
+        let arenaSearchSeconds = 45;
+        let arenaSearchCountdownInt = null;
+        let arenaSearchPollInt = null;
+
+        function getTodayDateKey() {
+            const d = new Date();
+            return `${d.getFullYear()}-${d.getMonth()+1}-${d.getDate()}`;
+        }
+
+        function getArenaStatus(league) {
+            const now = new Date();
+            const curHour = now.getHours() + (now.getMinutes() / 60);
+            if (curHour >= league.startHour && curHour < league.endHour) return "live";
+            if (curHour < league.startHour) return "upcoming";
+            return "finished";
+        }
+
+        function openScheduledTournamentsModal() {
+            const nowHour = new Date().getHours();
+            if (nowHour >= 14 && nowHour < 16) selectedArenaLeagueId = "acemi";
+            else if (nowHour >= 16 && nowHour < 18) selectedArenaLeagueId = "super";
+            else if (nowHour >= 18 && nowHour < 19) selectedArenaLeagueId = "aksam";
+            else if (nowHour >= 20 && nowHour < 22) selectedArenaLeagueId = "sampiyonlar";
+            else if (nowHour < 14) selectedArenaLeagueId = "acemi";
+            else if (nowHour < 16) selectedArenaLeagueId = "super";
+            else if (nowHour < 18) selectedArenaLeagueId = "aksam";
+            else selectedArenaLeagueId = "sampiyonlar";
+
+            document.getElementById("scheduledTournamentsModal").style.display = "flex";
+            selectArenaLeague(selectedArenaLeagueId);
+
+            clearInterval(arenaModalRefreshInterval);
+            arenaModalRefreshInterval = setInterval(async () => {
+                if (document.getElementById("scheduledTournamentsModal").style.display === "flex") {
+                    await syncArenaLeagueData(selectedArenaLeagueId);
+                    renderArenaLeagueUI();
+                }
+            }, 3000);
+        }
+
+        function closeScheduledTournamentsModal() {
+            clearInterval(arenaModalRefreshInterval);
+            document.getElementById("scheduledTournamentsModal").style.display = "none";
+        }
+
+        async function selectArenaLeague(leagueId) {
+            selectedArenaLeagueId = leagueId;
+            ['acemi', 'super', 'aksam', 'sampiyonlar'].forEach(id => {
+                const btn = document.getElementById("tab" + id.charAt(0).toUpperCase() + id.slice(1));
+                if(btn) btn.classList.toggle("active", id === leagueId);
+            });
+
+            const box = document.getElementById("arenaLeagueDetailsBox");
+            if (!arenaPlayersCache[leagueId]) {
+                box.innerHTML = `<div style="padding:20px; text-align:center; color:#8b949e;">🔄 Firebase katılımcı listesi yükleniyor...</div>`;
+            }
+
+            await syncArenaLeagueData(leagueId);
+            renderArenaLeagueUI();
+        }
+
+        async function syncArenaLeagueData(leagueId) {
+            const dateKey = getTodayDateKey();
+            const statusEl = document.getElementById("firebaseSyncStatus");
+            try {
+                const res = await firebaseRequest(`/arena_tournaments/${dateKey}/${leagueId}.json`);
+                const data = await res.json();
+                arenaPlayersCache[leagueId] = (data && typeof data === 'object') ? data : {};
+                if (statusEl) {
+                    statusEl.innerText = "● Firebase Bağlı";
+                    statusEl.style.color = "#38ef7d";
+                }
+            } catch(e) {
+                if(!arenaPlayersCache[leagueId]) arenaPlayersCache[leagueId] = {};
+                if (statusEl) {
+                    statusEl.innerText = "● Bağlantı Yenileniyor...";
+                    statusEl.style.color = "#ffaa00";
+                }
+            }
+        }
+
+        function getMyArenaEntry(leagueId) {
+            const safeId = getStablePlayerKey();
+            const fbMap = arenaPlayersCache[leagueId] || {};
+            if (fbMap[safeId]) return fbMap[safeId];
+            // İsim veya eski peerId ile kayıtlıysa yine de bul
+            return Object.values(fbMap).find(p => p && (p.peerId === playerData.myPeerId || p.name === currentUsername)) || null;
+        }
+
+        function renderArenaLeagueUI() {
+            const league = ARENA_LEAGUES[selectedArenaLeagueId];
+            const status = getArenaStatus(league);
+            const myEntry = getMyArenaEntry(selectedArenaLeagueId);
+            const box = document.getElementById("arenaLeagueDetailsBox");
+            const actionBtn = document.getElementById("arenaJoinOrPlayBtn");
+
+            let statusBadge = "";
+            if(status === "live") {
+                statusBadge = `<span class="arena-status-pill live">● ŞU AN CANLI (${league.startHour}:00 - ${league.endHour}:00)</span>`;
+            } else if(status === "upcoming") {
+                statusBadge = `<span class="arena-status-pill upcoming">⏳ BAŞLAMADI (Saat ${league.startHour}:00'de Başlıyor)</span>`;
+            } else {
+                statusBadge = `<span class="arena-status-pill finished">🏁 SONA ERDİ (${league.endHour}:00'de Bitti)</span>`;
+            }
+
+            let leaderboard = [];
+            const fbPlayers = arenaPlayersCache[selectedArenaLeagueId] || {};
+            const mySafeId = getStablePlayerKey();
+            Object.entries(fbPlayers).forEach(([pid, pData]) => {
+                if(!pData || !pData.name) return;
+                const isMe = (pid === mySafeId || pData.peerId === playerData.myPeerId || pData.name === currentUsername);
+                leaderboard.push({
+                    id: pid,
+                    peerId: pData.peerId || pid,
+                    name: pData.name,
+                    stars: pData.stars || 1,
+                    pts: pData.pts || 0,
+                    results: pData.results || [],
+                    isMe: isMe
+                });
+            });
+
+            leaderboard.sort((a, b) => b.pts - a.pts);
+
+            let tableHtml = "";
+            if(leaderboard.length === 0) {
+                tableHtml = `<div style="padding:18px; text-align:center; color:#8b949e; font-size:0.84rem;">Bu turnuvaya henüz gerçek oyuncu katılmadı. İlk katılan sen ol!</div>`;
+            } else {
+                let tableRows = "";
+                leaderboard.forEach((row, idx) => {
+                    const rankMedal = idx === 0 ? "🥇" : (idx === 1 ? "🥈" : (idx === 2 ? "🥉" : `#${idx+1}`));
+                    const chessSeq = (row.results && row.results.length > 0)
+                        ? row.results.map(r => `<span class="chess-score-badge">${r}</span>`).join(" ")
+                        : `<span style="color:#6e7681;">-</span>`;
+
+                    tableRows += `
+                    <tr class="${row.isMe ? 'me-row' : ''}">
+                        <td><b>${rankMedal}</b></td>
+                        <td>${escapeHtml(row.name)} ${row.isMe ? '<small>(Sen)</small>' : ''} <small style="color:var(--gold);">${'★'.repeat(row.stars)}</small></td>
+                        <td>${chessSeq}</td>
+                        <td style="text-align:right; font-weight:900; color:var(--gold);">${row.pts} P</td>
+                    </tr>`;
+                });
+
+                tableHtml = `
+                <div style="max-height: 205px; overflow-y: auto;">
+                    <table class="standings-table">
+                        <thead>
+                            <tr>
+                                <th>Sıra</th>
+                                <th>Gerçek Oyuncu (Firebase)</th>
+                                <th>Skorlar (1 - ½ - 0)</th>
+                                <th style="text-align:right;">Puan</th>
+                            </tr>
+                        </thead>
+                        <tbody>${tableRows}</tbody>
+                    </table>
+                </div>`;
+            }
+
+            box.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+                    <strong style="font-size:1.05rem; color:#fff;">${league.name} (${leaderboard.length} Katılımcı)</strong>
+                    ${statusBadge}
+                </div>
+                <div style="font-size:0.8rem; color:#c9d1d9; margin-bottom:6px;">
+                    🎁 Şampiyonluk Ödülü: <b style="color:var(--gold);">${league.prizeMoney} ₺</b> + <b style="color:#79c0ff;">+${league.prizePts} Lig Puanı</b>
+                </div>
+                ${tableHtml}
+            `;
+
+            if(status === "finished") {
+                const myRank = leaderboard.findIndex(x => x.isMe);
+                if(myRank === 0 && myEntry && !myEntry.claimedPrize && leaderboard.length > 0) {
+                    actionBtn.style.display = "inline-block";
+                    actionBtn.className = "btn btn-small btn-gold";
+                    actionBtn.innerText = `🏆 Şampiyonluk Ödülünü Al (+${league.prizeMoney} ₺)`;
+                } else {
+                    actionBtn.style.display = "none";
+                }
+            } else if(!myEntry) {
+                actionBtn.style.display = "inline-block";
+                actionBtn.className = "btn btn-small btn-green";
+                actionBtn.innerText = "✅ Turnuvaya Katıl (Firebase'e Kaydol)";
+            } else if(status === "upcoming") {
+                actionBtn.style.display = "inline-block";
+                actionBtn.className = "btn btn-small";
+                actionBtn.innerText = `✅ Kayıtlısın (Saat ${league.startHour}:00 Bekleniyor)`;
+            } else {
+                actionBtn.style.display = "inline-block";
+                actionBtn.className = "btn btn-small btn-gold";
+                actionBtn.innerText = "⚔️ P2P Rakip Ara (Canlı Eşleş)";
+            }
+        }
+
+        async function handleArenaActionBtn() {
+            const activeId = playerData.myPeerId || myPeerId;
+            if(!activeId) return alert("Henüz kimlik oluşturulmadı, lütfen önce kullanıcı adını girin.");
+            const league = ARENA_LEAGUES[selectedArenaLeagueId];
+            const status = getArenaStatus(league);
+            const mySafeId = getStablePlayerKey();
+            const dateKey = getTodayDateKey();
+            let myEntry = getMyArenaEntry(selectedArenaLeagueId);
+
+            if(status === "finished") {
+                if(myEntry && !myEntry.claimedPrize) {
+                    myEntry.claimedPrize = true;
+                    playerData.money += league.prizeMoney;
+                    playerData.points += league.prizePts;
+                    saveData();
+                    updateCareerUI();
+                    await firebaseRequest(`/arena_tournaments/${dateKey}/${selectedArenaLeagueId}/${mySafeId}.json`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(myEntry)
+                    });
+                    alert(`🏆 Tebrikler! ${league.name} Şampiyonluk Ödülü (${league.prizeMoney} ₺ + ${league.prizePts} Puan) hesabına eklendi!`);
+                    renderArenaLeagueUI();
+                }
+                return;
+            }
+
+            if(!myEntry) {
+                const newEntry = {
+                    peerId: activeId,
+                    name: currentUsername,
+                    stars: getPlayerStars(playerData.points),
+                    pts: 0,
+                    results: [],
+                    claimedPrize: false,
+                    ts: Date.now()
+                };
+                if(!arenaPlayersCache[selectedArenaLeagueId]) arenaPlayersCache[selectedArenaLeagueId] = {};
+                arenaPlayersCache[selectedArenaLeagueId][mySafeId] = newEntry;
+                renderArenaLeagueUI();
+
+                try {
+                    await firebaseRequest(`/arena_tournaments/${dateKey}/${selectedArenaLeagueId}/${mySafeId}.json`, {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(newEntry)
+                    });
+                    await syncArenaLeagueData(selectedArenaLeagueId);
+                    renderArenaLeagueUI();
+                } catch(e) {
+                    alert("Firebase kayıt uyarısı: İnternet bağlantını veya Firebase kurallarını kontrol et.");
+                }
+
+                if(status === "upcoming") {
+                    alert(`✅ ${league.name} kaydın Firebase'e kalıcı olarak işlendi! Sayfayı yenilesen bile kaydın silinmeyecek.`);
+                }
+                return;
+            }
+
+            if(status === "upcoming") {
+                alert(`⏳ Turnuva saat ${league.startHour}:00'de başlayacak! Kaydın güvende.`);
+                return;
+            }
+
+            if(!myPeerId) return alert("P2P oyun ağına bağlanılıyor, lütfen 2 saniye bekleyip tekrar deneyin.");
+            startRealArenaMatchmaking(league, myEntry);
+        }
+
+        // GERÇEK OYUNCU TURNUVA P2P EŞLEŞME HAVUZU
+        async function startRealArenaMatchmaking(league, myEntry) {
+            closeScheduledTournamentsModal();
+            activeArenaLeagueForMatch = league;
+            isSearchingArenaMatch = true;
+            arenaSearchSeconds = 45;
+
+            document.getElementById("arenaSearchTitle").innerText = `🏆 ${league.name} - P2P Rakip Aranıyor`;
+            document.getElementById("arenaSearchStatusText").innerText = `Puanın (${myEntry.pts || 0} P) ile eşleşecek gerçek oyuncu bekleniyor...`;
+            document.getElementById("arenaSearchTimer").innerText = arenaSearchSeconds;
+            document.getElementById("arenaMatchmakingModal").style.display = "flex";
+
+            await registerInArenaQueue(league.id, myEntry.pts || 0);
+
+            arenaSearchCountdownInt = setInterval(() => {
+                arenaSearchSeconds--;
+                document.getElementById("arenaSearchTimer").innerText = arenaSearchSeconds;
+                if(arenaSearchSeconds <= 0) {
+                    cancelArenaMatchmaking(true);
+                }
+            }, 1000);
+
+            searchArenaQueueOnce(league.id, myEntry.pts || 0);
+            arenaSearchPollInt = setInterval(() => searchArenaQueueOnce(league.id, myEntry.pts || 0), 2000);
+        }
+
+        async function registerInArenaQueue(leagueId, myPts) {
+            const dateKey = getTodayDateKey();
+            const safeId = getStablePlayerKey();
+            const payload = {
+                peerId: myPeerId,
+                name: currentUsername,
+                stars: getPlayerStars(playerData.points),
+                arenaPts: myPts,
+                ts: Date.now()
+            };
+            try {
+                await firebaseRequest(`/arena_queues/${dateKey}/${leagueId}/${safeId}.json`, {
+                    method: 'PUT',
+                    body: JSON.stringify(payload)
+                });
+            } catch(e) {}
+        }
+
+        async function removeFromArenaQueue() {
+            if(!myPeerId || !activeArenaLeagueForMatch) return;
+            const dateKey = getTodayDateKey();
+            const safeId = getStablePlayerKey();
+            const leagueId = activeArenaLeagueForMatch.id;
+            try {
+                await firebaseRequest(`/arena_queues/${dateKey}/${leagueId}/${safeId}.json`, { method: 'DELETE' });
+            } catch(e) {}
+        }
+
+        async function searchArenaQueueOnce(leagueId, myPts) {
+            if(!isSearchingArenaMatch || isOnlineMatch) return;
+            const dateKey = getTodayDateKey();
+            let candidates = [];
+
+            try {
+                const res = await firebaseRequest(`/arena_queues/${dateKey}/${leagueId}.json`);
+                const data = await res.json();
+                if(data) {
+                    Object.values(data).forEach(entry => {
+                        if(entry && entry.peerId && entry.peerId !== myPeerId && (Date.now() - entry.ts < 46000)) {
+                            candidates.push(entry);
+                        }
+                    });
+                }
+            } catch(e) {}
+
+            if(candidates.length > 0) {
+                candidates.sort((a, b) => Math.abs((a.arenaPts || 0) - myPts) - Math.abs((b.arenaPts || 0) - myPts));
+                let target = candidates[0];
+                document.getElementById("arenaSearchStatusText").innerText = `Gerçek rakip bulundu: ${target.name} (${target.arenaPts || 0} P)! P2P bağlanılıyor...`;
+
+                let conn = peer.connect(target.peerId);
+                setupConnectionHandlers(conn);
+                conn.on('open', () => {
+                    p2pConnection = conn;
+                    conn.send({
+                        type: 'arena_match_invite',
+                        leagueId: leagueId,
+                        name: currentUsername,
+                        stars: getPlayerStars(playerData.points),
+                        arenaPts: myPts,
+                        ballEffect: getActiveBallObj().effect,
+                        equipData: getActiveEquipObj()
+                    });
+                });
+            }
+        }
+
+        function stopArenaMatchmakingTimers() {
+            isSearchingArenaMatch = false;
+            clearInterval(arenaSearchCountdownInt);
+            clearInterval(arenaSearchPollInt);
+            removeFromArenaQueue();
+        }
+
+        function cancelArenaMatchmaking(isTimeout = false) {
+            stopArenaMatchmakingTimers();
+            document.getElementById("arenaMatchmakingModal").style.display = "none";
+            if(isTimeout) {
+                alert("⏳ 45 saniye içinde turnuvada maç arayan başka gerçek oyuncu bulunamadı.");
+            }
+        }
+
+        async function recordArenaMatchResult(chessScoreStr, numericPts) {
+            if(!activeArenaLeagueForMatch) return;
+            const leagueId = activeArenaLeagueForMatch.id;
+            const dateKey = getTodayDateKey();
+            const mySafeId = getStablePlayerKey();
+
+            await syncArenaLeagueData(leagueId);
+            let myEntry = getMyArenaEntry(leagueId) || {
+                peerId: playerData.myPeerId || myPeerId,
+                name: currentUsername,
+                stars: getPlayerStars(playerData.points),
+                pts: 0,
+                results: [],
+                claimedPrize: false
+            };
+
+            myEntry.pts = (myEntry.pts || 0) + numericPts;
+            if(!myEntry.results) myEntry.results = [];
+            myEntry.results.push(chessScoreStr);
+            myEntry.ts = Date.now();
+
+            if(!arenaPlayersCache[leagueId]) arenaPlayersCache[leagueId] = {};
+            arenaPlayersCache[leagueId][mySafeId] = myEntry;
+
+            try {
+                await firebaseRequest(`/arena_tournaments/${dateKey}/${leagueId}/${mySafeId}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(myEntry)
+                });
+            } catch(e) {}
+
+            isArenaTournamentMatch = false;
+            activeArenaLeagueForMatch = null;
+        }
+
+        // ==========================================
+        // 5. SAF REST API & KRİPTOLU FIREBASE MAILBOX
         // ==========================================
         let activeMailboxPeerId = null;
         let mailboxPollInterval = null;
@@ -1351,8 +2063,7 @@
             const safeMyId = sanitizeFirebaseKey(myPeerId);
 
             try {
-                const inboxRes = await fetch(`${FIREBASE_DB_URL}/user_inboxes/${safeMyId}.json?t=${Date.now()}`);
-                if (!inboxRes.ok) return;
+                const inboxRes = await firebaseRequest(`/user_inboxes/${safeMyId}.json`);
                 const inboxData = await inboxRes.json();
                 if (inboxData && typeof inboxData === 'object') {
                     let updatedContacts = false;
@@ -1405,11 +2116,7 @@
             const feedEl = document.getElementById("mailboxMessagesFeed");
 
             try {
-                const res = await fetch(`${FIREBASE_DB_URL}/chats/${roomId}.json?t=${Date.now()}`);
-                if (!res.ok) {
-                    feedEl.innerHTML = `<div style="color:#ff4d4d; font-size:0.84rem; margin:auto; text-align:center;">Firebase Bağlantı Hatası (HTTP ${res.status}).<br>Realtime Database -> Rules kısmından .read ve .write izinlerini aktif et!</div>`;
-                    return;
-                }
+                const res = await firebaseRequest(`/chats/${roomId}.json`);
                 const data = await res.json();
 
                 if (!data || typeof data !== 'object') {
@@ -1440,7 +2147,7 @@
                     }
                 }
             } catch (e) {
-                feedEl.innerHTML = `<div style="color:#ff4d4d; font-size:0.84rem; margin:auto; text-align:center;">Sunucuya ulaşılamadı! İnternet bağlantını ve veritabanını kontrol et.</div>`;
+                feedEl.innerHTML = `<div style="color:#ff4d4d; font-size:0.84rem; margin:auto; text-align:center;">Sunucuya ulaşılamadı! İnternet bağlantını kontrol et.</div>`;
             }
         }
 
@@ -1519,8 +2226,8 @@
                 html += `
                 <div class="contact-card ${isActive}" onclick="selectMailboxContact('${c.peerId}')">
                     <div>
-                        <div style="font-weight:800; font-size:0.9rem; color:#fff;">👤 ${escapeHtml(c.name)}</div>
-                        <div style="font-size:0.72rem; color:#8b949e;">${escapeHtml(c.peerId)}</div>
+                        <div style="font-weight:800; font-size:0.88rem; color:#fff;">👤 ${escapeHtml(c.name)}</div>
+                        <div style="font-size:0.7rem; color:#8b949e;">${escapeHtml(c.peerId)}</div>
                     </div>
                     ${unreadHtml}
                 </div>`;
@@ -1574,18 +2281,13 @@
             const safeMyKey = sanitizeFirebaseKey(myPeerId);
 
             try {
-                const postRes = await fetch(`${FIREBASE_DB_URL}/chats/${roomId}.json`, {
+                await firebaseRequest(`/chats/${roomId}.json`, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(msgPayload)
                 });
 
-                if (!postRes.ok) {
-                    alert(`Mesaj gönderilemedi! Hata Kodu: ${postRes.status} (Realtime Database -> Rules ayarını kontrol et)`);
-                    return;
-                }
-
-                await fetch(`${FIREBASE_DB_URL}/user_inboxes/${safeTargetKey}/${safeMyKey}.json`, {
+                await firebaseRequest(`/user_inboxes/${safeTargetKey}/${safeMyKey}.json`, {
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
@@ -1616,7 +2318,7 @@
         }
 
         // ==========================================
-        // 5. MÜTHİŞ GOL ANLARI & MAÇ GEÇMİŞİ SİSTEMİ
+        // 6. MÜTHİŞ GOL ANLARI & MAÇ GEÇMİŞİ SİSTEMİ
         // ==========================================
         let currentMatchEpicGoals = [];
         let currentOpponentLabel = "";
@@ -1703,7 +2405,7 @@
             } else {
                 let html = "";
                 playerData.matchHistory.forEach(m => {
-                    let outcomeColor = m.outcome.includes("KAZANDIN") || m.outcome.includes("ZAFER") || m.outcome.includes("ŞAMPİYON") ? "#38ef7d" : (m.outcome.includes("KAYBETTİN") || m.outcome.includes("ELENDİN") ? "#ff4d4d" : "#ffd700");
+                    let outcomeColor = m.outcome.includes("KAZANDIN") || m.outcome.includes("ZAFER") || m.outcome.includes("ŞAMPİYON") || m.outcome.includes("(1)") ? "#38ef7d" : (m.outcome.includes("KAYBETTİN") || m.outcome.includes("ELENDİN") || m.outcome.includes("(0)") ? "#ff4d4d" : "#ffd700");
                     let goalsHtml = "";
                     if(m.epicGoals && m.epicGoals.length > 0) {
                         goalsHtml = `<div class="epic-goals-box"><div style="color:var(--gold); font-weight:bold; margin-bottom:4px;">✨ Müthiş Gol Anları:</div>`;
@@ -1743,7 +2445,7 @@
         }
 
         // ==========================================
-        // 6. MULTIPLAYER, PING ÖLÇÜMÜ VE BRAWL STARS SOHBET
+        // 7. MULTIPLAYER, PING ÖLÇÜMÜ VE BRAWL STARS SOHBET
         // ==========================================
         let peer = null;
         let myPeerId = null;
@@ -1816,6 +2518,10 @@
 
             peer.on('open', function(id) {
                 myPeerId = id;
+                if (playerData.myPeerId !== id) {
+                    playerData.myPeerId = id;
+                    saveData();
+                }
                 document.getElementById("peerIdDisplay").innerHTML = `Davet Kodun: <b style="color:#fff;">${id}</b> (Tıkla Kopyala)`;
                 startMailboxPolling();
             });
@@ -1826,9 +2532,24 @@
 
             peer.on('error', function(err) {
                 if(err.type === 'unavailable-id') {
-                    playerData.myPeerId = null;
-                    saveData();
-                    initPeerJS();
+                    // Aynı sekme açıksa mevcut ID'yi bozmadan geçici ID ile P2P aç, ana ID'yi koru
+                    let tempId = `${desiredId}-s${Math.floor(Math.random()*90)+10}`;
+                    peer = new Peer(tempId, {
+                        config: {
+                            iceServers: [
+                                { urls: 'stun:stun.l.google.com:19302' },
+                                { urls: 'stun:global.stun.twilio.com:3478' }
+                            ]
+                        }
+                    });
+                    peer.on('open', function(id) {
+                        myPeerId = id;
+                        document.getElementById("peerIdDisplay").innerHTML = `Davet Kodun: <b style="color:#fff;">${id}</b> (Tıkla Kopyala)`;
+                        startMailboxPolling();
+                    });
+                    peer.on('connection', function(conn) {
+                        setupConnectionHandlers(conn);
+                    });
                 } else {
                     document.getElementById("p2pStatusMsg").innerText = "Bağlantı uyarısı: " + err.type;
                 }
@@ -1840,7 +2561,45 @@
 
         function setupConnectionHandlers(conn) {
             conn.on('data', function(data) {
-                if(data.type === 'random_match_invite') {
+                if(data.type === 'arena_match_invite') {
+                    if(isSearchingArenaMatch && !isOnlineMatch && activeArenaLeagueForMatch && activeArenaLeagueForMatch.id === data.leagueId) {
+                        stopArenaMatchmakingTimers();
+                        document.getElementById("arenaMatchmakingModal").style.display = "none";
+                        p2pConnection = conn;
+                        opponentNameStr = `${data.name} (${data.arenaPts || 0} P)`;
+                        opponentStars = data.stars;
+                        opponentBallEffect = data.ballEffect || "none";
+                        opponentEquipData = data.equipData || null;
+                        registerPlayedContact(conn.peer, data.name);
+
+                        const myEntry = getMyArenaEntry(data.leagueId);
+                        conn.send({
+                            type: 'arena_match_accept',
+                            leagueId: data.leagueId,
+                            name: currentUsername,
+                            stars: getPlayerStars(playerData.points),
+                            arenaPts: myEntry ? myEntry.pts : 0,
+                            ballEffect: getActiveBallObj().effect,
+                            equipData: getActiveEquipObj()
+                        });
+                        startArenaOnlineMatch(false, activeArenaLeagueForMatch);
+                    } else {
+                        conn.send({ type: 'busy' });
+                    }
+                }
+                else if(data.type === 'arena_match_accept') {
+                    if(isSearchingArenaMatch && !isOnlineMatch && activeArenaLeagueForMatch && activeArenaLeagueForMatch.id === data.leagueId) {
+                        stopArenaMatchmakingTimers();
+                        document.getElementById("arenaMatchmakingModal").style.display = "none";
+                        opponentNameStr = `${data.name} (${data.arenaPts || 0} P)`;
+                        opponentStars = data.stars;
+                        opponentBallEffect = data.ballEffect || "none";
+                        opponentEquipData = data.equipData || null;
+                        registerPlayedContact(conn.peer, data.name);
+                        startArenaOnlineMatch(true, activeArenaLeagueForMatch);
+                    }
+                }
+                else if(data.type === 'random_match_invite') {
                     if(isSearchingMatch && !isOnlineMatch) {
                         stopMatchmakingTimers();
                         document.getElementById("matchmakingModal").style.display = "none";
@@ -1891,7 +2650,7 @@
                     cancelP2PRequest();
                 }
                 else if(data.type === 'busy') {
-                    if(!isSearchingMatch) {
+                    if(!isSearchingMatch && !isSearchingArenaMatch) {
                         alert("Rakip şu anda başka bir maçta!");
                         cancelP2PRequest();
                     }
@@ -1952,8 +2711,15 @@
                     isGameRunning = false;
                     clearInterval(timerInterval);
                     cancelAnimationFrame(gameAnimationId);
-                    alert("Rakibin bağlantısı koptu! Hükmen galip sayıldın.");
-                    processMatchEndUI(3, 0, "HÜKMEN GALİBİYET! 🏆", 35, 15);
+                    if(isArenaTournamentMatch && activeArenaLeagueForMatch) {
+                        const lName = activeArenaLeagueForMatch.name;
+                        recordArenaMatchResult("1", 1);
+                        alert("Rakibin bağlantısı koptu! Turnuvada hükmen galip (1 Puan) sayıldın.");
+                        showMatchEndModal(`${lName}: HÜKMEN ZAFER (1 Puan)`, "Rakip oyundan ayrıldığı için satranç tablosuna <b>+1 Puan</b> eklendi!");
+                    } else {
+                        alert("Rakibin bağlantısı koptu! Hükmen galip sayıldın.");
+                        processMatchEndUI(3, 0, "HÜKMEN GALİBİYET! 🏆", 35, 15);
+                    }
                 }
             });
         }
@@ -2058,7 +2824,7 @@
             };
             localStorage.setItem("proFutbol_Queue_" + myPeerId, JSON.stringify(payload));
             try {
-                await fetch(`${FIREBASE_DB_URL}/matchmaking/${myPeerId}.json`, {
+                await firebaseRequest(`/matchmaking/${sanitizeFirebaseKey(myPeerId)}.json`, {
                     method: 'PUT',
                     body: JSON.stringify(payload)
                 });
@@ -2069,7 +2835,7 @@
             if(!myPeerId) return;
             localStorage.removeItem("proFutbol_Queue_" + myPeerId);
             try {
-                await fetch(`${FIREBASE_DB_URL}/matchmaking/${myPeerId}.json`, { method: 'DELETE' });
+                await firebaseRequest(`/matchmaking/${sanitizeFirebaseKey(myPeerId)}.json`, { method: 'DELETE' });
             } catch(e) {}
         }
 
@@ -2078,16 +2844,14 @@
             let candidates = [];
 
             try {
-                const res = await fetch(`${FIREBASE_DB_URL}/matchmaking.json`);
-                if(res.ok) {
-                    const data = await res.json();
-                    if(data) {
-                        Object.values(data).forEach(entry => {
-                            if(entry && entry.peerId && entry.peerId !== myPeerId && (Date.now() - entry.ts < 32000)) {
-                                candidates.push(entry);
-                            }
-                        });
-                    }
+                const res = await firebaseRequest(`/matchmaking.json`);
+                const data = await res.json();
+                if(data) {
+                    Object.values(data).forEach(entry => {
+                        if(entry && entry.peerId && entry.peerId !== myPeerId && (Date.now() - entry.ts < 32000)) {
+                            candidates.push(entry);
+                        }
+                    });
                 }
             } catch(e) {}
 
@@ -2206,7 +2970,7 @@
         }
 
         // ==========================================
-        // 7. MOBİL DOKUNMATİK KONTROLLER & TURBO FİZİK
+        // 8. MOBİL DOKUNMATİK KONTROLLER & TURBO FİZİK
         // ==========================================
         let touchState = { p1Up: false, p1Down: false, p2Up: false, p2Down: false };
 
@@ -2308,7 +3072,7 @@
 
             let bObj = getActiveBallObj();
             let eObj = getActiveEquipObj();
-            document.getElementById("activeLoadoutDisplay").innerText = `Aktif Top: ${bObj.photo} ${bObj.name}  |  Ekipman: ${eObj ? eObj.photo + ' ' + eObj.name : 'Yok'}`;
+            document.getElementById("activeLoadoutDisplay").innerText = `Top: ${bObj.photo} ${bObj.name} | Ekipman: ${eObj ? eObj.photo + ' ' + eObj.name : 'Yok'}`;
             
             if(document.getElementById("moneyDisplayShop")) document.getElementById("moneyDisplayShop").innerText = playerData.money;
             if(document.getElementById("pointsDisplayShop")) document.getElementById("pointsDisplayShop").innerText = playerData.points;
@@ -2347,15 +3111,23 @@
             document.getElementById("tourneyOpponentName").innerText = currentTournamentOpponent.name + " " + '★'.repeat(currentTournamentOpponent.stars);
         }
 
-        function startTournamentMatch() { isTournamentMatch = true; isWatchMode = false; isTwoPlayer = false; isOnlineMatch = false; currentMatchModeLabel = "Turnuva"; initMatch(currentTournamentOpponent); }
-        function startWatchMode() { isTournamentMatch = false; isWatchMode = true; isTwoPlayer = false; isOnlineMatch = false; currentMatchModeLabel = "Derbi İzle"; let t1 = allTeams[Math.floor(Math.random() * allTeams.length)]; let t2 = allTeams[Math.floor(Math.random() * allTeams.length)]; watchModeLeftStars = t1.stars; initMatch(t2, t1); }
-        function startSinglePlayer() { isTournamentMatch = false; isWatchMode = false; isTwoPlayer = false; isOnlineMatch = false; currentMatchModeLabel = "Hızlı Maç"; initMatch(allTeams[Math.floor(Math.random() * allTeams.length)]); }
-        function startTwoPlayer() { isTournamentMatch = false; isWatchMode = false; isTwoPlayer = true; isOnlineMatch = false; currentMatchModeLabel = "2 Kişilik"; initMatch(allTeams[Math.floor(Math.random() * allTeams.length)]); }
+        function startTournamentMatch() { isTournamentMatch = true; isWatchMode = false; isTwoPlayer = false; isOnlineMatch = false; isArenaTournamentMatch = false; currentMatchModeLabel = "16'lı Kupa"; initMatch(currentTournamentOpponent); }
+        function startWatchMode() { isTournamentMatch = false; isWatchMode = true; isTwoPlayer = false; isOnlineMatch = false; isArenaTournamentMatch = false; currentMatchModeLabel = "Derbi İzle"; let t1 = allTeams[Math.floor(Math.random() * allTeams.length)]; let t2 = allTeams[Math.floor(Math.random() * allTeams.length)]; watchModeLeftStars = t1.stars; initMatch(t2, t1); }
+        function startSinglePlayer() { isTournamentMatch = false; isWatchMode = false; isTwoPlayer = false; isOnlineMatch = false; isArenaTournamentMatch = false; currentMatchModeLabel = "Hızlı Maç"; initMatch(allTeams[Math.floor(Math.random() * allTeams.length)]); }
+        function startTwoPlayer() { isTournamentMatch = false; isWatchMode = false; isTwoPlayer = true; isOnlineMatch = false; isArenaTournamentMatch = false; currentMatchModeLabel = "2 Kişilik"; initMatch(allTeams[Math.floor(Math.random() * allTeams.length)]); }
         
         function startOnlineMatch(hostRole) {
-            isTournamentMatch = false; isWatchMode = false; isTwoPlayer = false; isOnlineMatch = true; isHost = hostRole;
+            isTournamentMatch = false; isWatchMode = false; isTwoPlayer = false; isOnlineMatch = true; isHost = hostRole; isArenaTournamentMatch = false;
             currentMatchModeLabel = "Online P2P";
             initMatch({name: opponentNameStr, stars: opponentStars}); 
+        }
+
+        function startArenaOnlineMatch(hostRole, leagueObj) {
+            isTournamentMatch = false; isWatchMode = false; isTwoPlayer = false; isOnlineMatch = true; isHost = hostRole;
+            isArenaTournamentMatch = true;
+            activeArenaLeagueForMatch = leagueObj;
+            currentMatchModeLabel = `${leagueObj.name} (P2P Turnuva)`;
+            initMatch({name: opponentNameStr, stars: opponentStars});
         }
 
         function updateTimerUI(tStr, secRemaining) {
@@ -2439,8 +3211,6 @@
             document.getElementById("playerTeamNameBoard").innerHTML = `${leftName} <span class="ai-stars">${'★'.repeat(leftStars)}</span>`;
             document.getElementById("aiTeamNameBoard").innerHTML = `${rightName} <span class="ai-stars">${'★'.repeat(rightStars)}</span>`;
 
-            document.getElementById("touchPadLeft").style.display = isWatchMode ? "none" : "flex";
-            document.getElementById("touchPadRight").style.display = isTwoPlayer ? "flex" : "none";
             document.getElementById("watchModeBadge").style.display = isWatchMode ? "block" : "none";
             document.getElementById("twoPlayerBadge").style.display = isTwoPlayer ? "block" : "none";
             document.getElementById("onlineChatControls").style.display = isOnlineMatch ? "flex" : "none";
@@ -2457,6 +3227,7 @@
 
             resetBall(); 
             isGameRunning = true; timeLeft = 120;
+            applyTouchArrowVisuals();
             updateTimerUI("2:00", 120);
             
             clearInterval(timerInterval); cancelAnimationFrame(gameAnimationId);
@@ -2728,14 +3499,62 @@
             gameAnimationId = requestAnimationFrame(gameLoop); 
         }
 
-        function finishMatchOnlineHostEnded(myScore, enemyScore) {
+        async function finishMatchOnlineHostEnded(myScore, enemyScore) {
             isGameRunning = false; clearInterval(timerInterval); clearInterval(pingInterval); cancelAnimationFrame(gameAnimationId);
-            processMatchEndUI(myScore, enemyScore, "Online Maç Bitti! 🌐", 40, 15);
+            if(isArenaTournamentMatch && activeArenaLeagueForMatch) {
+                await finalizeArenaMatchScore(myScore, enemyScore);
+            } else {
+                processMatchEndUI(myScore, enemyScore, "Online Maç Bitti! 🌐", 40, 15);
+            }
         }
 
-        function finishMatch() {
+        async function finalizeArenaMatchScore(s1, s2) {
+            const leagueName = activeArenaLeagueForMatch ? activeArenaLeagueForMatch.name : "Turnuva";
+            let chessBadge = "0";
+            let numericArenaPts = 0;
+            let title = "";
+            let result = "";
+            let money = 0;
+
+            if(s1 > s2) {
+                chessBadge = "1"; numericArenaPts = 1;
+                title = `${leagueName}: KAZANDIN! (1 Puan)`;
+                document.getElementById("matchEndTitle").style.color = "#38ef7d";
+                money = 60;
+                result = `Skor: <b>${s1} - ${s2}</b> <br><br> Satranç Tablosuna <b>+1 Puan (1)</b> yazıldı! <br> Maç Geliri: <b>+60 ₺</b>`;
+            } else if(s1 === s2) {
+                chessBadge = "½"; numericArenaPts = 0.5;
+                title = `${leagueName}: BERABERE! (½ Puan)`;
+                document.getElementById("matchEndTitle").style.color = "var(--gold)";
+                money = 30;
+                result = `Skor: <b>${s1} - ${s2}</b> <br><br> Satranç Tablosuna <b>+½ Puan (0.5)</b> yazıldı! <br> Maç Geliri: <b>+30 ₺</b>`;
+            } else {
+                chessBadge = "0"; numericArenaPts = 0;
+                title = `${leagueName}: KAYBETTİN (0 Puan)`;
+                document.getElementById("matchEndTitle").style.color = "#ff0844";
+                money = 15;
+                result = `Skor: <b>${s1} - ${s2}</b> <br><br> Satranç Tablosuna <b>0 Puan</b> yazıldı! <br> Teselli: <b>+15 ₺</b>`;
+            }
+            playerData.money += money;
+            await recordArenaMatchResult(chessBadge, numericArenaPts);
+            saveCompletedMatchToHistory(s1, s2, `${leagueName} (${chessBadge})`);
+            showMatchEndModal(title, result);
+        }
+
+        async function finishMatch() {
             isGameRunning = false; clearInterval(timerInterval); clearInterval(pingInterval); cancelAnimationFrame(gameAnimationId);
             let result = ""; let title = ""; let money = 0; let pts = 0;
+
+            if(isArenaTournamentMatch && activeArenaLeagueForMatch) {
+                if(isOnlineMatch && isHost && p2pConnection && p2pConnection.open) {
+                    p2pConnection.send({
+                        type: 'game_state', bx: ball.x, by: ball.y, p1y: p1.y, p1h: p1.h,
+                        s1: score1, s2: score2, t: 0, tStr: "0:00", spd: ball.speed, bEff: ball.effect, gameEnded: true
+                    });
+                }
+                await finalizeArenaMatchScore(score1, score2);
+                return;
+            }
 
             if(isOnlineMatch && isHost) {
                 if(p2pConnection && p2pConnection.open) {
