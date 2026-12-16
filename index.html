@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Pro Futbol JS - Gerçek Online Turnuvalar (Firebase & P2P) & Raket Özelleştirme</title>
+    <title>Pro Futbol JS - Gerçek Online Turnuvalar (Firebase & P2P Fallback) & Raket Özelleştirme</title>
     <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
     <style>
         :root {
@@ -383,6 +383,12 @@
         .player-stars { color: var(--gold); font-size: 1.2rem; text-shadow: 0 0 10px var(--gold); }
         #peerIdDisplay { font-size: 0.82rem; color: #38ef7d; background: rgba(13, 17, 23, 0.9); padding: 5px 12px; border-radius: 20px; border: 1px solid #238636; margin-top: 2px; user-select: all; cursor: pointer; }
         .active-loadout { font-size: 0.82rem; color: #c9d1d9; background: rgba(33, 38, 45, 0.9); padding: 5px 12px; border-radius: 8px; margin-top: 2px; }
+        .logout-pill-btn {
+            background: rgba(255, 8, 68, 0.16); color: #ff7b72; border: 1px solid rgba(255, 8, 68, 0.45);
+            padding: 4px 12px; border-radius: 16px; font-size: 0.78rem; font-weight: 800; cursor: pointer; margin-top: 4px;
+            transition: 0.15s;
+        }
+        .logout-pill-btn:hover { background: #ff0844; color: #fff; }
         
         .menu-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
 
@@ -506,7 +512,7 @@
             padding: 5px 10px; font-weight: 900; font-size: 0.8rem; cursor: pointer;
         }
 
-        /* ÖZELLEŞTİRİLEBİLİR DOKUNMATİK OK KONTROLLERİ (ALT / ÜST & BOYUT) */
+        /* ÖZELLEŞTİRİLEBİLİR DOKUNMATİK OK KONTROLLERİ */
         .mobile-touch-pad {
             position: absolute; z-index: 15; display: none; flex-direction: column; gap: 10px;
             bottom: 12px; top: auto;
@@ -538,12 +544,22 @@
         #twoPlayerBadge { background: #ffaa00; color: #111; }
 
         /* --- MODALLAR --- */
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(4px); padding: 12px; }
-        .modal { background: #161b22; padding: 20px; border-radius: 16px; border: 2px solid #30363d; text-align: center; width: 100%; max-width: 500px; box-shadow: 0 20px 50px rgba(0,0,0,0.8); max-height: 92dvh; overflow-y: auto; }
-        .modal h2 { margin-top: 0; font-size: 1.55rem; }
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.88); z-index: 100; align-items: center; justify-content: center; backdrop-filter: blur(5px); padding: 12px; }
+        .modal { background: #161b22; padding: 20px; border-radius: 16px; border: 2px solid #30363d; text-align: center; width: 100%; max-width: 480px; box-shadow: 0 20px 50px rgba(0,0,0,0.85); max-height: 92dvh; overflow-y: auto; }
+        .modal h2 { margin-top: 0; font-size: 1.5rem; }
         #matchResultModalText { font-size: 1.02rem; margin-bottom: 16px; color: #c9d1d9; line-height: 1.5; }
-        .custom-input { width: 90%; padding: 11px; margin-bottom: 16px; background: #0d1117; border: 1px solid #30363d; color: #fff; border-radius: 10px; font-size: 1.05rem; text-align: center; }
+        .custom-input { width: 92%; padding: 11px; margin-bottom: 12px; background: #0d1117; border: 1px solid #30363d; color: #fff; border-radius: 10px; font-size: 1rem; text-align: center; outline: none; }
+        .custom-input:focus { border-color: var(--blue-team); }
         .countdown-circle { font-size: 2.6rem; font-weight: 900; color: var(--gold); margin: 10px 0; text-shadow: 0 0 15px rgba(255, 215, 0, 0.5); }
+
+        .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 14px; }
+        .auth-tab {
+            background: #0d1117; color: #8b949e; border: 1px solid #30363d; border-radius: 10px;
+            padding: 9px; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+        }
+        .auth-tab.active {
+            background: rgba(79, 172, 254, 0.16); color: var(--blue-team); border-color: var(--blue-team);
+        }
 
         /* MOBİL EKRANLARA ÖZEL KOMPAKT AYARLAR */
         @media (max-width: 768px) {
@@ -587,7 +603,7 @@
     <div id="widgetClock" class="screen-widget" style="top: 14px; left: 14px;">
         <div class="widget-title">🕒 Canlı Saat</div>
         <div class="widget-main-val" id="widgetClockTime">18:00:00</div>
-        <div class="widget-sub-val" id="widgetClockDate">14 Aralık 2026</div>
+        <div class="widget-sub-val" id="widgetClockDate">15 Aralık 2026</div>
     </div>
 
     <div id="widgetStats" class="screen-widget" style="top: 98px; left: 14px;">
@@ -767,7 +783,7 @@
                 </div>
             </div>
             <p style="color:#8b949e; font-size:0.79rem; margin-top:0; margin-bottom:10px;">
-                Katılımcılar <b>Firebase</b> üzerinde kalıcı saklanır ve maçlar <b>PeerJS P2P</b> ile oynanır. Sayfayı yenilesen bile kaydın silinmez!
+                Katılımcılar <b>Firebase</b> üzerinde kalıcı saklanır ve maçlar <b>PeerJS + Firebase Fallback</b> ile oynanır.
             </p>
 
             <div class="league-tabs">
@@ -793,7 +809,7 @@
             <h2 style="color:var(--gold);" id="arenaSearchTitle">🏆 Turnuva Rakibi Aranıyor...</h2>
             <p id="arenaSearchStatusText" style="color:#c9d1d9; font-size:0.92rem;">Turnuvadaki puanına en yakın gerçek oyuncu bekleniyor...</p>
             <div class="countdown-circle" id="arenaSearchTimer">45</div>
-            <p style="font-size: 0.8rem; color: #8b949e;">Gerçek bir oyuncu havuza girdiğinde eşleşme P2P olarak otomatik başlayacaktır.</p>
+            <p style="font-size: 0.8rem; color: #8b949e;">Gerçek bir oyuncu havuza girdiğinde eşleşme otomatik başlayacaktır.</p>
             <button class="btn btn-red" onclick="cancelArenaMatchmaking()">Beklemeyi İptal Et</button>
         </div>
     </div>
@@ -811,13 +827,48 @@
         </div>
     </div>
 
-    <!-- KAYIT MODALI -->
-    <div id="registerModal" class="modal-overlay">
-        <div class="modal">
-            <h2 style="color:var(--blue-team);">Pro Futbol'a Hoş Geldin!</h2>
-            <p style="color:#8b949e;">Kariyerine ve online maçlara başlamak için bir Oyuncu Adı belirle.</p>
-            <input type="text" id="usernameInput" class="custom-input" maxlength="15" placeholder="Örn: Efsane10">
-            <button class="btn btn-gold" onclick="registerUser()">Kariyeri Başlat</button>
+    <!-- 1. SADE LOGIN / SIGN UP EKRANI (HESAP GİRİŞLİ DEĞİLSE İLK ANA EKRANDA BU GÖSTERİLİR) -->
+    <div id="authScreenModal" class="modal-overlay" style="z-index: 150;">
+        <div class="modal" style="border-color: var(--blue-team); max-width: 420px;">
+            <h2 style="color: var(--blue-team); margin-bottom: 4px;">⚽ PRO FUTBOL</h2>
+            <p style="color: #8b949e; font-size: 0.86rem; margin-bottom: 14px;">Devam etmek için hesabına giriş yap veya yeni hesap oluştur.</p>
+
+            <div class="auth-tabs">
+                <button type="button" id="tabBtnLogin" class="auth-tab active" onclick="switchAuthTab('login')">Login (Giriş Yap)</button>
+                <button type="button" id="tabBtnSignup" class="auth-tab" onclick="switchAuthTab('signup')">Sign Up (Kayıt Ol)</button>
+            </div>
+
+            <input type="text" id="authUsernameInput" class="custom-input" maxlength="16" placeholder="Oyuncu Adı">
+            <input type="password" id="authPasswordInput" class="custom-input" maxlength="32" placeholder="Şifre (En az 4 karakter)" onkeydown="if(event.key==='Enter') submitAuthForm()">
+
+            <div id="authErrorText" style="color: #ff4d4d; font-size: 0.84rem; min-height: 20px; margin-bottom: 10px; font-weight: bold;"></div>
+
+            <button id="authSubmitBtn" class="btn btn-green" style="width: 100%; margin: 0;" onclick="submitAuthForm()">Giriş Yap</button>
+        </div>
+    </div>
+
+    <!-- 2. ŞİFRE YOKSA EKLE UYARI MODALI -->
+    <div id="addPasswordModal" class="modal-overlay" style="z-index: 160;">
+        <div class="modal" style="border-color: #38ef7d; max-width: 420px;">
+            <h2 style="color: #38ef7d; margin-bottom: 6px;">🛡️ Hesabına Şifre Ekle</h2>
+            <p style="color: #c9d1d9; font-size: 0.86rem; margin-bottom: 12px;">
+                Hesabında (<b id="noPassUserLabel" style="color: var(--gold);"></b>) henüz şifre tanımlı değil. Başka cihazlardan giriş yapabilmek için şifre belirle:
+            </p>
+            <input type="password" id="newAccountPass1" class="custom-input" maxlength="32" placeholder="Yeni Şifre (En az 4 karakter)">
+            <input type="password" id="newAccountPass2" class="custom-input" maxlength="32" placeholder="Yeni Şifre Tekrar" onkeydown="if(event.key==='Enter') saveMissingPassword()">
+            <div id="addPassErrorText" style="color: #ff4d4d; font-size: 0.84rem; min-height: 20px; margin-bottom: 10px; font-weight: bold;"></div>
+            <button class="btn btn-green" style="width: 100%; margin: 0;" onclick="saveMissingPassword()">Şifreyi Kaydet</button>
+        </div>
+    </div>
+
+    <!-- 3. AYNI İSİM VARSA İSMİNİ DEĞİŞTİR MODALI -->
+    <div id="changeNameModal" class="modal-overlay" style="z-index: 165;">
+        <div class="modal" style="border-color: var(--gold); max-width: 420px;">
+            <h2 style="color: var(--gold); margin-bottom: 6px;">⚠️ İsmini Değiştir</h2>
+            <p id="duplicateNameMsg" style="color: #fde68a; background: rgba(255,215,0,0.1); border: 1px solid var(--gold); padding: 10px; border-radius: 10px; font-size: 0.85rem; margin-bottom: 12px;"></p>
+            <input type="text" id="uniqueNewNameInput" class="custom-input" maxlength="16" placeholder="Yeni benzersiz ismini yaz..." onkeydown="if(event.key==='Enter') confirmUniqueNameChange()">
+            <div id="changeNameErrorText" style="color: #ff4d4d; font-size: 0.84rem; min-height: 20px; margin-bottom: 10px; font-weight: bold;"></div>
+            <button class="btn btn-gold" style="width: 100%; margin: 0;" onclick="confirmUniqueNameChange()">İsmi Değiştir ve Doğrula</button>
         </div>
     </div>
 
@@ -868,6 +919,7 @@
             </div>
             <div id="peerIdDisplay" title="Kopyalamak için tıkla" onclick="copyPeerId()">Sunucuya Bağlanıyor...</div>
             <div class="active-loadout" id="activeLoadoutDisplay">Top: Deri Top | Ekipman: Yok</div>
+            <button id="logoutBtn" class="logout-pill-btn" style="display:none;" onclick="logoutAccount()">🚪 Hesaptan Çık</button>
         </div>
         <div class="menu-actions">
             <button onclick="startSinglePlayer()" class="btn">⚽ Hızlı Maç (Bot)</button>
@@ -1070,6 +1122,328 @@
         }
         function decodeVault(str) {
             try { return JSON.parse(decodeURIComponent(escape(atob(str)))); } catch(e) { return null; }
+        }
+
+        // ==========================================
+        // SADE LOGIN / SIGN UP, ŞİFRE EKLEME & İSİM DEĞİŞTİRME SİSTEMİ
+        // ==========================================
+        let authMode = "login";
+        let cloudSyncDebounce = null;
+
+        function normUserKey(name) {
+            return String(name || "").trim().toLowerCase().replace(/[^a-z0-9çğıöşü_-]/g, "_");
+        }
+
+        function hashUserPass(pass) {
+            const str = "PF_AUTH_2026_" + String(pass);
+            let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+            for (let i = 0; i < str.length; i++) {
+                const ch = str.charCodeAt(i);
+                h1 = Math.imul(h1 ^ ch, 2654435761);
+                h2 = Math.imul(h2 ^ ch, 1597334677);
+            }
+            h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+            h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+            return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+        }
+
+        function createFreshAccountData(username) {
+            const randomNum = Math.floor(Math.random() * 9000) + 1000;
+            const cleanName = String(username || "oyuncu").replace(/[^a-zA-Z0-9]/g, '').toLowerCase() || "oyuncu";
+            return {
+                money: 500,
+                points: 1000,
+                activeBall: 'ball_1',
+                activeEquip: null,
+                purchasedItems: ['ball_1'],
+                savedPeers: [],
+                playedContacts: [],
+                lastSeenMsgTs: {},
+                tournamentStage: 0,
+                myPeerId: `${cleanName}-${randomNum}`,
+                accountId: "acc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+                matchHistory: []
+            };
+        }
+
+        function switchAuthTab(mode) {
+            authMode = mode;
+            document.getElementById("tabBtnLogin").classList.toggle("active", mode === "login");
+            document.getElementById("tabBtnSignup").classList.toggle("active", mode === "signup");
+            const btn = document.getElementById("authSubmitBtn");
+            btn.innerText = mode === "login" ? "Giriş Yap" : "Kayıt Ol";
+            btn.className = mode === "login" ? "btn btn-green" : "btn";
+            document.getElementById("authErrorText").innerText = "";
+        }
+
+        function showAuthScreen(defaultTab = "login") {
+            switchAuthTab(defaultTab);
+            document.getElementById("authUsernameInput").value = "";
+            document.getElementById("authPasswordInput").value = "";
+            document.getElementById("authErrorText").innerText = "";
+            document.getElementById("authScreenModal").style.display = "flex";
+        }
+
+        async function submitAuthForm() {
+            const username = document.getElementById("authUsernameInput").value.trim();
+            const password = document.getElementById("authPasswordInput").value.trim();
+            const errEl = document.getElementById("authErrorText");
+
+            if (username.length < 3) {
+                errEl.innerText = "Oyuncu adı en az 3 karakter olmalıdır.";
+                return;
+            }
+            if (password.length < 4) {
+                errEl.innerText = "Şifre en az 4 karakter olmalıdır.";
+                return;
+            }
+
+            errEl.innerText = authMode === "login" ? "Giriş yapılıyor..." : "Hesap oluşturuluyor...";
+
+            try {
+                const key = normUserKey(username);
+                const res = await firebaseRequest("/users.json");
+                const allUsers = (await res.json()) || {};
+
+                if (authMode === "signup") {
+                    const exists = Object.values(allUsers).some(u => u && u.username && normUserKey(u.username) === key);
+                    if (exists) {
+                        errEl.innerText = "Bu isim zaten kullanılıyor! Lütfen farklı bir isim seç.";
+                        return;
+                    }
+
+                    currentUsername = username;
+                    playerData = createFreshAccountData(username);
+                    saveData();
+
+                    await pushAccountToCloud(hashUserPass(password));
+                    document.getElementById("authScreenModal").style.display = "none";
+                    initPeerJS();
+                    buildShopDOM();
+                    updateCareerUI();
+                    return;
+                }
+
+                // LOGIN MODU
+                const matches = Object.values(allUsers).filter(u => u && u.username && normUserKey(u.username) === key);
+                if (matches.length > 1) {
+                    document.getElementById("authScreenModal").style.display = "none";
+                    openChangeNameModal(`"${username}" ismi birden fazla hesapta kullanılmış! Devam etmek için benzersiz bir isim seçmelisin.`);
+                    return;
+                }
+
+                const rec = allUsers[key];
+                if (!rec) {
+                    errEl.innerText = "Bu isimde kayıtlı hesap bulunamadı.";
+                    return;
+                }
+
+                // Eski hesapta şifre yoksa şifre ekleme ekranına al
+                if (!rec.passwordHash || rec.passwordHash === "LEGACY_NO_PASS") {
+                    currentUsername = rec.username;
+                    playerData = {
+                        ...createFreshAccountData(rec.username),
+                        ...(rec.saveData || {}),
+                        accountId: rec.accountId || ("acc_" + Date.now())
+                    };
+                    saveData();
+                    document.getElementById("authScreenModal").style.display = "none";
+                    document.getElementById("noPassUserLabel").innerText = rec.username;
+                    document.getElementById("addPassErrorText").innerText = "";
+                    document.getElementById("addPasswordModal").style.display = "flex";
+                    return;
+                }
+
+                if (hashUserPass(password) !== rec.passwordHash) {
+                    errEl.innerText = "Şifre hatalı!";
+                    return;
+                }
+
+                currentUsername = rec.username;
+                playerData = {
+                    ...createFreshAccountData(rec.username),
+                    ...(rec.saveData || {}),
+                    accountId: rec.accountId || ("acc_" + Date.now())
+                };
+                saveData();
+                document.getElementById("authScreenModal").style.display = "none";
+                initPeerJS();
+                buildShopDOM();
+                updateCareerUI();
+            } catch (e) {
+                errEl.innerText = "Bağlantı hatası: " + e.message;
+            }
+        }
+
+        async function pushAccountToCloud(overridePassHash = null) {
+            if (!currentUsername) return;
+            const key = normUserKey(currentUsername);
+            let passHash = overridePassHash;
+
+            if (!passHash) {
+                try {
+                    const res = await firebaseRequest(`/users/${key}.json`);
+                    const existing = await res.json();
+                    if (existing && existing.accountId && playerData.accountId && existing.accountId !== playerData.accountId) {
+                        return;
+                    }
+                    passHash = (existing && existing.passwordHash) ? existing.passwordHash : "LEGACY_NO_PASS";
+                } catch (e) {
+                    passHash = "LEGACY_NO_PASS";
+                }
+            }
+
+            if (!playerData.accountId) {
+                playerData.accountId = "acc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+            }
+
+            const payload = {
+                username: currentUsername,
+                accountId: playerData.accountId,
+                passwordHash: passHash,
+                saveData: {
+                    ...playerData,
+                    username: currentUsername
+                },
+                updatedAt: Date.now()
+            };
+
+            await firebaseRequest(`/users/${key}.json`, {
+                method: "PUT",
+                body: JSON.stringify(payload)
+            });
+        }
+
+        async function checkAccountRulesOnStartup() {
+            if (!currentUsername || currentUsername.trim() === "") return;
+            try {
+                const res = await firebaseRequest("/users.json");
+                const allUsers = (await res.json()) || {};
+                const curName = currentUsername.trim();
+                const key = normUserKey(curName);
+
+                const matches = Object.entries(allUsers).filter(([, u]) => u && u.username && normUserKey(u.username) === key);
+
+                // Aynı isimde birden fazla hesap varsa veya başkasına aitse ismini değiştir
+                if (matches.length > 1) {
+                    openChangeNameModal(`"${curName}" ismi birden fazla hesapta kullanılmış! Lütfen benzersiz bir isim seç.`);
+                    return;
+                }
+
+                if (matches.length === 1) {
+                    const [, dbUser] = matches[0];
+                    if (playerData.accountId && dbUser.accountId && dbUser.accountId !== playerData.accountId) {
+                        openChangeNameModal(`"${curName}" ismi başka bir oyuncuya ait! Lütfen benzersiz bir isim seç.`);
+                        return;
+                    }
+
+                    // Şifre yoksa ekle
+                    if (!dbUser.passwordHash || dbUser.passwordHash === "LEGACY_NO_PASS") {
+                        document.getElementById("noPassUserLabel").innerText = curName;
+                        document.getElementById("addPassErrorText").innerText = "";
+                        document.getElementById("addPasswordModal").style.display = "flex";
+                        return;
+                    }
+                } else if (matches.length === 0) {
+                    // Eski yerel hesap henüz şifrelenmemiş
+                    document.getElementById("noPassUserLabel").innerText = curName;
+                    document.getElementById("addPassErrorText").innerText = "";
+                    document.getElementById("addPasswordModal").style.display = "flex";
+                }
+            } catch (e) {}
+        }
+
+        function openChangeNameModal(msg) {
+            document.getElementById("duplicateNameMsg").innerText = msg;
+            document.getElementById("changeNameErrorText").innerText = "";
+            document.getElementById("uniqueNewNameInput").value = "";
+            document.getElementById("changeNameModal").style.display = "flex";
+        }
+
+        async function confirmUniqueNameChange() {
+            const newName = document.getElementById("uniqueNewNameInput").value.trim();
+            const errEl = document.getElementById("changeNameErrorText");
+
+            if (newName.length < 3) {
+                errEl.innerText = "İsim en az 3 karakter olmalıdır.";
+                return;
+            }
+
+            errEl.innerText = "Kontrol ediliyor...";
+            try {
+                const newKey = normUserKey(newName);
+                const res = await firebaseRequest("/users.json");
+                const allUsers = (await res.json()) || {};
+
+                const isTaken = Object.values(allUsers).some(u => u && u.username && normUserKey(u.username) === newKey);
+                if (isTaken) {
+                    errEl.innerText = `"${newName}" ismi de başka biri tarafından kullanılıyor! Başka bir isim yaz.`;
+                    return;
+                }
+
+                const oldKey = normUserKey(currentUsername);
+                const oldRec = allUsers[oldKey];
+                if (oldRec && (!oldRec.accountId || oldRec.accountId === playerData.accountId)) {
+                    await firebaseRequest(`/users/${oldKey}.json`, { method: "DELETE" });
+                }
+
+                currentUsername = newName;
+                if (!playerData.accountId) {
+                    playerData.accountId = "acc_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+                }
+                saveData();
+                updateCareerUI();
+
+                const passHash = (oldRec && oldRec.passwordHash) ? oldRec.passwordHash : "LEGACY_NO_PASS";
+                await pushAccountToCloud(passHash);
+                document.getElementById("changeNameModal").style.display = "none";
+
+                await checkAccountRulesOnStartup();
+            } catch (e) {
+                errEl.innerText = "Bağlantı hatası: " + e.message;
+            }
+        }
+
+        async function saveMissingPassword() {
+            const p1 = document.getElementById("newAccountPass1").value.trim();
+            const p2 = document.getElementById("newAccountPass2").value.trim();
+            const errEl = document.getElementById("addPassErrorText");
+
+            if (p1.length < 4) {
+                errEl.innerText = "Şifre en az 4 karakter olmalıdır.";
+                return;
+            }
+            if (p1 !== p2) {
+                errEl.innerText = "Şifreler eşleşmiyor.";
+                return;
+            }
+
+            errEl.innerText = "Kaydediliyor...";
+            try {
+                await pushAccountToCloud(hashUserPass(p1));
+                document.getElementById("addPasswordModal").style.display = "none";
+                initPeerJS();
+                buildShopDOM();
+                updateCareerUI();
+            } catch (e) {
+                errEl.innerText = "Kayıt hatası: " + e.message;
+            }
+        }
+
+        function logoutAccount() {
+            if (!confirm("Hesaptan çıkış yapmak istediğine emin misin?")) return;
+            stopFirebaseFallbackLoops();
+            if (peer) {
+                try { peer.destroy(); } catch (e) {}
+                peer = null;
+            }
+            myPeerId = null;
+            currentUsername = "";
+            playerData = createFreshAccountData("");
+            localStorage.removeItem("proFutbol_Vault");
+            localStorage.removeItem("proFutbol_Username");
+            updateCareerUI();
+            showAuthScreen("login");
         }
 
         // ==========================================
@@ -1504,19 +1878,7 @@
         // 3. ŞİFRELİ KAYIT, GEÇMİŞ VE MAILBOX VERİLERİ
         // ==========================================
         let currentUsername = "";
-        let playerData = {
-            money: 500,
-            points: 1000,
-            activeBall: 'ball_1',
-            activeEquip: null,
-            purchasedItems: ['ball_1'],
-            savedPeers: [],
-            playedContacts: [],
-            lastSeenMsgTs: {},
-            tournamentStage: 0,
-            myPeerId: null,
-            matchHistory: []
-        };
+        let playerData = createFreshAccountData("");
 
         function getStablePlayerKey() {
             const rawId = playerData.myPeerId || myPeerId || currentUsername || "guest";
@@ -1530,7 +1892,7 @@
                 let parsed = decodeVault(vaultData);
                 if(parsed) {
                     playerData = {...playerData, ...parsed};
-                    currentUsername = parsed.username || localStorage.getItem("proFutbol_Username");
+                    currentUsername = parsed.username || localStorage.getItem("proFutbol_Username") || "";
                 }
             }
             if(!playerData.savedPeers) playerData.savedPeers = [];
@@ -1552,7 +1914,13 @@
         function saveData() {
             let payload = { ...playerData, username: currentUsername };
             localStorage.setItem("proFutbol_Vault", encodeVault(payload));
-            if(currentUsername) localStorage.setItem("proFutbol_Username", currentUsername);
+            if(currentUsername) {
+                localStorage.setItem("proFutbol_Username", currentUsername);
+                clearTimeout(cloudSyncDebounce);
+                cloudSyncDebounce = setTimeout(() => {
+                    pushAccountToCloud().catch(() => {});
+                }, 600);
+            }
             updateHistoryBadge();
             updateWidgetStatsData();
             updateUnreadMailboxBadge();
@@ -1597,38 +1965,10 @@
         // 4. %100 GERÇEK OYUNCULU & FIREBASE KALICI LİG TURNUVALARI
         // ==========================================
         const ARENA_LEAGUES = {
-            acemi: {
-                id: "acemi",
-                name: "🌱 Acemi Ligi",
-                startHour: 14,
-                endHour: 16,
-                prizeMoney: 1500,
-                prizePts: 150
-            },
-            super: {
-                id: "super",
-                name: "🔥 Süper Lig",
-                startHour: 16,
-                endHour: 18,
-                prizeMoney: 4000,
-                prizePts: 350
-            },
-            aksam: {
-                id: "aksam",
-                name: "⚡ Akşam Kupası",
-                startHour: 18,
-                endHour: 19,
-                prizeMoney: 6000,
-                prizePts: 500
-            },
-            sampiyonlar: {
-                id: "sampiyonlar",
-                name: "👑 Şampiyonlar Ligi",
-                startHour: 20,
-                endHour: 22,
-                prizeMoney: 10000,
-                prizePts: 750
-            }
+            acemi: { id: "acemi", name: "🌱 Acemi Ligi", startHour: 14, endHour: 16, prizeMoney: 1500, prizePts: 150 },
+            super: { id: "super", name: "🔥 Süper Lig", startHour: 16, endHour: 18, prizeMoney: 4000, prizePts: 350 },
+            aksam: { id: "aksam", name: "⚡ Akşam Kupası", startHour: 18, endHour: 19, prizeMoney: 6000, prizePts: 500 },
+            sampiyonlar: { id: "sampiyonlar", name: "👑 Şampiyonlar Ligi", startHour: 20, endHour: 22, prizeMoney: 10000, prizePts: 750 }
         };
 
         let selectedArenaLeagueId = "aksam";
@@ -1723,7 +2063,6 @@
             const safeId = getStablePlayerKey();
             const fbMap = arenaPlayersCache[leagueId] || {};
             if (fbMap[safeId]) return fbMap[safeId];
-            // İsim veya eski peerId ile kayıtlıysa yine de bul
             return Object.values(fbMap).find(p => p && (p.peerId === playerData.myPeerId || p.name === currentUsername)) || null;
         }
 
@@ -1829,13 +2168,13 @@
             } else {
                 actionBtn.style.display = "inline-block";
                 actionBtn.className = "btn btn-small btn-gold";
-                actionBtn.innerText = "⚔️ P2P Rakip Ara (Canlı Eşleş)";
+                actionBtn.innerText = "⚔️ Rakip Ara (Canlı Eşleş)";
             }
         }
 
         async function handleArenaActionBtn() {
             const activeId = playerData.myPeerId || myPeerId;
-            if(!activeId) return alert("Henüz kimlik oluşturulmadı, lütfen önce kullanıcı adını girin.");
+            if(!activeId) return alert("Henüz kimlik oluşturulmadı, lütfen önce giriş yapın.");
             const league = ARENA_LEAGUES[selectedArenaLeagueId];
             const status = getArenaStatus(league);
             const mySafeId = getStablePlayerKey();
@@ -1887,7 +2226,7 @@
                 }
 
                 if(status === "upcoming") {
-                    alert(`✅ ${league.name} kaydın Firebase'e kalıcı olarak işlendi! Sayfayı yenilesen bile kaydın silinmeyecek.`);
+                    alert(`✅ ${league.name} kaydın Firebase'e kalıcı olarak işlendi!`);
                 }
                 return;
             }
@@ -1897,18 +2236,18 @@
                 return;
             }
 
-            if(!myPeerId) return alert("P2P oyun ağına bağlanılıyor, lütfen 2 saniye bekleyip tekrar deneyin.");
+            if(!myPeerId) return alert("Ağa bağlanılıyor, lütfen 2 saniye bekleyip tekrar deneyin.");
             startRealArenaMatchmaking(league, myEntry);
         }
 
-        // GERÇEK OYUNCU TURNUVA P2P EŞLEŞME HAVUZU
+        // GERÇEK OYUNCU TURNUVA EŞLEŞME HAVUZU (PEERJS + FIREBASE FALLBACK DESTEKLİ)
         async function startRealArenaMatchmaking(league, myEntry) {
             closeScheduledTournamentsModal();
             activeArenaLeagueForMatch = league;
             isSearchingArenaMatch = true;
             arenaSearchSeconds = 45;
 
-            document.getElementById("arenaSearchTitle").innerText = `🏆 ${league.name} - P2P Rakip Aranıyor`;
+            document.getElementById("arenaSearchTitle").innerText = `🏆 ${league.name} - Rakip Aranıyor`;
             document.getElementById("arenaSearchStatusText").innerText = `Puanın (${myEntry.pts || 0} P) ile eşleşecek gerçek oyuncu bekleniyor...`;
             document.getElementById("arenaSearchTimer").innerText = arenaSearchSeconds;
             document.getElementById("arenaMatchmakingModal").style.display = "flex";
@@ -1975,21 +2314,16 @@
             if(candidates.length > 0) {
                 candidates.sort((a, b) => Math.abs((a.arenaPts || 0) - myPts) - Math.abs((b.arenaPts || 0) - myPts));
                 let target = candidates[0];
-                document.getElementById("arenaSearchStatusText").innerText = `Gerçek rakip bulundu: ${target.name} (${target.arenaPts || 0} P)! P2P bağlanılıyor...`;
+                document.getElementById("arenaSearchStatusText").innerText = `Gerçek rakip bulundu: ${target.name} (${target.arenaPts || 0} P)! Bağlanılıyor...`;
 
-                let conn = peer.connect(target.peerId);
-                setupConnectionHandlers(conn);
-                conn.on('open', () => {
-                    p2pConnection = conn;
-                    conn.send({
-                        type: 'arena_match_invite',
-                        leagueId: leagueId,
-                        name: currentUsername,
-                        stars: getPlayerStars(playerData.points),
-                        arenaPts: myPts,
-                        ballEffect: getActiveBallObj().effect,
-                        equipData: getActiveEquipObj()
-                    });
+                connectToOpponentWithFallback(target.peerId, {
+                    type: 'arena_match_invite',
+                    leagueId: leagueId,
+                    name: currentUsername,
+                    stars: getPlayerStars(playerData.points),
+                    arenaPts: myPts,
+                    ballEffect: getActiveBallObj().effect,
+                    equipData: getActiveEquipObj()
                 });
             }
         }
@@ -2005,7 +2339,7 @@
             stopArenaMatchmakingTimers();
             document.getElementById("arenaMatchmakingModal").style.display = "none";
             if(isTimeout) {
-                alert("⏳ 45 saniye içinde turnuvada maç arayan başka gerçek oyuncu bulunamadı.");
+                alert("⏳ 45 saniye doldu ve turnuvada maç arayan başka gerçek oyuncu bulunamadı.");
             }
         }
 
@@ -2445,11 +2779,20 @@
         }
 
         // ==========================================
-        // 7. MULTIPLAYER, PING ÖLÇÜMÜ VE BRAWL STARS SOHBET
+        // 7. MULTIPLAYER: PEERJS + FIREBASE FALLBACK (YEDEK BAĞLANTI MOTORU)
         // ==========================================
         let peer = null;
         let myPeerId = null;
         let p2pConnection = null;
+        let isPeerServerReady = false;
+        let usingFirebaseFallback = false;
+        let fbFallbackOpponentId = null;
+        let fbFallbackInboxPollInt = null;
+        let fbFallbackStatePollInt = null;
+        let fbLastProcessedTs = 0;
+        let fbLastSentStateTs = 0;
+        let fbLastSentInputTs = 0;
+
         let isOnlineMatch = false;
         let isHost = false; 
         let opponentNameStr = "Rakip";
@@ -2469,35 +2812,209 @@
             loadData();
             setupTouchControls();
             initDraggableWidgets();
-            if(currentUsername) {
+            if(currentUsername && currentUsername.trim() !== "") {
                 initPeerJS();
                 buildShopDOM();
                 updateCareerUI();
+                checkAccountRulesOnStartup();
             } else {
-                document.getElementById("registerModal").style.display = "flex";
+                updateCareerUI();
+                showAuthScreen("login");
             }
         }
 
-        function registerUser() {
-            let input = document.getElementById("usernameInput").value.trim();
-            if(input.length < 3) return alert("Kullanıcı adı en az 3 harf olmalı!");
-            currentUsername = input;
-            saveData();
-            document.getElementById("registerModal").style.display = "none";
-            initPeerJS();
-            buildShopDOM();
-            updateCareerUI();
+        function copyPeerId() {
+            const code = myPeerId || playerData.myPeerId;
+            if(!code) return;
+            navigator.clipboard.writeText(code);
+            let el = document.getElementById("peerIdDisplay");
+            el.innerHTML = `✅ Kopyalandı: <b style="color:#fff;">${code}</b>`;
+            setTimeout(() => { updateConnectionStatusBadge(); }, 2000);
         }
 
-        function copyPeerId() {
-            if(!myPeerId) return;
-            navigator.clipboard.writeText(myPeerId);
-            let el = document.getElementById("peerIdDisplay");
-            el.innerHTML = `✅ Kopyalandı: <b style="color:#fff;">${myPeerId}</b>`;
-            setTimeout(() => { el.innerHTML = `Davet Kodun: <b style="color:#fff;">${myPeerId}</b> (Tıkla Kopyala)`; }, 2000);
+        function updateConnectionStatusBadge() {
+            const code = myPeerId || playerData.myPeerId || "---";
+            const el = document.getElementById("peerIdDisplay");
+            if (!el) return;
+            if (isPeerServerReady) {
+                el.innerHTML = `Davet Kodun: <b style="color:#fff;">${code}</b> (P2P + Firebase Hazır)`;
+                el.style.borderColor = "#238636";
+            } else {
+                el.innerHTML = `Davet Kodun: <b style="color:#fff;">${code}</b> (🔥 Firebase Yedek Ağ Aktif)`;
+                el.style.borderColor = "#f59e0b";
+            }
+        }
+
+        // FIREBASE FALLBACK (YEDEK) MESAJ GÖNDERİCİ & DİNLEYİCİ
+        async function sendFallbackSignal(targetId, payloadObj) {
+            if (!myPeerId || !targetId) return;
+            const safeTarget = sanitizeFirebaseKey(targetId);
+            const packet = {
+                ...payloadObj,
+                _from: myPeerId,
+                _ts: Date.now()
+            };
+            try {
+                await firebaseRequest(`/p2p_fallback/inbox/${safeTarget}.json`, {
+                    method: "POST",
+                    body: JSON.stringify(packet)
+                });
+            } catch (e) {}
+        }
+
+        function startFirebaseFallbackInboxPoller() {
+            clearInterval(fbFallbackInboxPollInt);
+            fbLastProcessedTs = Date.now() - 2000;
+            fbFallbackInboxPollInt = setInterval(async () => {
+                if (!myPeerId) return;
+                const safeMe = sanitizeFirebaseKey(myPeerId);
+                try {
+                    const res = await firebaseRequest(`/p2p_fallback/inbox/${safeMe}.json`);
+                    const data = await res.json();
+                    if (!data || typeof data !== "object") return;
+
+                    const entries = Object.entries(data)
+                        .map(([k, v]) => ({ key: k, val: v }))
+                        .filter(item => item.val && item.val._from && item.val._ts)
+                        .sort((a, b) => a.val._ts - b.val._ts);
+
+                    for (const item of entries) {
+                        const msg = item.val;
+                        // İşlenen mesajı kutudan temizle
+                        firebaseRequest(`/p2p_fallback/inbox/${safeMe}/${item.key}.json`, { method: "DELETE" }).catch(() => {});
+
+                        if (Date.now() - msg._ts > 35000) continue;
+                        if (msg._ts <= fbLastProcessedTs) continue;
+                        fbLastProcessedTs = msg._ts;
+
+                        const virtualConn = {
+                            peer: msg._from,
+                            open: true,
+                            isFallback: true,
+                            send: (d) => sendFallbackSignal(msg._from, d),
+                            close: () => {
+                                usingFirebaseFallback = false;
+                                fbFallbackOpponentId = null;
+                            }
+                        };
+                        handleIncomingNetworkMessage(virtualConn, msg);
+                    }
+                } catch (e) {}
+            }, 1000);
+        }
+
+        function startFirebaseFallbackMatchLoop() {
+            clearInterval(fbFallbackStatePollInt);
+            if (!usingFirebaseFallback || !fbFallbackOpponentId) return;
+            const roomId = getChatRoomId(myPeerId, fbFallbackOpponentId);
+
+            fbFallbackStatePollInt = setInterval(async () => {
+                if (!isOnlineMatch || !usingFirebaseFallback) {
+                    clearInterval(fbFallbackStatePollInt);
+                    return;
+                }
+                try {
+                    if (isHost) {
+                        const res = await firebaseRequest(`/p2p_fallback/rooms/${roomId}/client.json`);
+                        const cData = await res.json();
+                        if (cData && typeof cData.p1y === "number") {
+                            p2.targetY = cData.p1y;
+                        }
+                    } else {
+                        const res = await firebaseRequest(`/p2p_fallback/rooms/${roomId}/host.json`);
+                        const hData = await res.json();
+                        if (hData && hData.type === "game_state") {
+                            applyHostGameStatePacket(hData);
+                        }
+                    }
+                } catch (e) {}
+            }, 120);
+        }
+
+        function stopFirebaseFallbackLoops() {
+            clearInterval(fbFallbackInboxPollInt);
+            clearInterval(fbFallbackStatePollInt);
+            usingFirebaseFallback = false;
+            fbFallbackOpponentId = null;
+        }
+
+        // HİBRİT BAĞLANTI KURUCU (ÖNCE PEERJS DENER, 3.5 SN İÇİNDE BAĞLANAMAZSA FIREBASE FALLBACK'E GEÇER)
+        function connectToOpponentWithFallback(targetId, initialPacket) {
+            const useDirectFallback = !peer || !isPeerServerReady || peer.disconnected;
+
+            if (useDirectFallback) {
+                usingFirebaseFallback = true;
+                fbFallbackOpponentId = targetId;
+                p2pConnection = {
+                    peer: targetId,
+                    open: true,
+                    isFallback: true,
+                    send: (d) => sendFallbackSignal(targetId, d),
+                    close: () => {
+                        usingFirebaseFallback = false;
+                        fbFallbackOpponentId = null;
+                    }
+                };
+                sendFallbackSignal(targetId, initialPacket);
+                return;
+            }
+
+            let settled = false;
+            const conn = peer.connect(targetId, { reliable: true });
+            setupConnectionHandlers(conn);
+
+            const fallbackTimer = setTimeout(() => {
+                if (!settled && (!conn || !conn.open)) {
+                    settled = true;
+                    try { conn.close(); } catch (e) {}
+                    usingFirebaseFallback = true;
+                    fbFallbackOpponentId = targetId;
+                    p2pConnection = {
+                        peer: targetId,
+                        open: true,
+                        isFallback: true,
+                        send: (d) => sendFallbackSignal(targetId, d),
+                        close: () => {
+                            usingFirebaseFallback = false;
+                            fbFallbackOpponentId = null;
+                        }
+                    };
+                    sendFallbackSignal(targetId, initialPacket);
+                }
+            }, 3500);
+
+            conn.on("open", () => {
+                if (settled) return;
+                settled = true;
+                clearTimeout(fallbackTimer);
+                usingFirebaseFallback = false;
+                p2pConnection = conn;
+                conn.send(initialPacket);
+            });
+
+            conn.on("error", () => {
+                if (!settled) {
+                    settled = true;
+                    clearTimeout(fallbackTimer);
+                    usingFirebaseFallback = true;
+                    fbFallbackOpponentId = targetId;
+                    p2pConnection = {
+                        peer: targetId,
+                        open: true,
+                        isFallback: true,
+                        send: (d) => sendFallbackSignal(targetId, d),
+                        close: () => {
+                            usingFirebaseFallback = false;
+                            fbFallbackOpponentId = null;
+                        }
+                    };
+                    sendFallbackSignal(targetId, initialPacket);
+                }
+            });
         }
 
         function initPeerJS() {
+            if (!currentUsername) return;
             let desiredId = playerData.myPeerId;
             if(!desiredId) {
                 let randomNum = Math.floor(Math.random() * 9000) + 1000;
@@ -2507,156 +3024,169 @@
                 saveData(); 
             }
 
-            peer = new Peer(desiredId, {
-                config: {
-                    iceServers: [
-                        { urls: 'stun:stun.l.google.com:19302' },
-                        { urls: 'stun:global.stun.twilio.com:3478' }
-                    ]
-                }
-            });
+            // PeerJS sunucusu yanıt vermese bile anında kimliği ve Firebase yedeğini aktif et
+            myPeerId = desiredId;
+            isPeerServerReady = false;
+            updateConnectionStatusBadge();
+            startMailboxPolling();
+            startFirebaseFallbackInboxPoller();
 
-            peer.on('open', function(id) {
-                myPeerId = id;
-                if (playerData.myPeerId !== id) {
-                    playerData.myPeerId = id;
-                    saveData();
-                }
-                document.getElementById("peerIdDisplay").innerHTML = `Davet Kodun: <b style="color:#fff;">${id}</b> (Tıkla Kopyala)`;
-                startMailboxPolling();
-            });
+            try {
+                peer = new Peer(desiredId, {
+                    config: {
+                        iceServers: [
+                            { urls: 'stun:stun.l.google.com:19302' },
+                            { urls: 'stun:global.stun.twilio.com:3478' }
+                        ]
+                    }
+                });
 
-            peer.on('connection', function(conn) {
-                setupConnectionHandlers(conn);
-            });
+                peer.on('open', function(id) {
+                    myPeerId = id;
+                    isPeerServerReady = true;
+                    if (playerData.myPeerId !== id) {
+                        playerData.myPeerId = id;
+                        saveData();
+                    }
+                    updateConnectionStatusBadge();
+                });
 
-            peer.on('error', function(err) {
-                if(err.type === 'unavailable-id') {
-                    // Aynı sekme açıksa mevcut ID'yi bozmadan geçici ID ile P2P aç, ana ID'yi koru
-                    let tempId = `${desiredId}-s${Math.floor(Math.random()*90)+10}`;
-                    peer = new Peer(tempId, {
-                        config: {
-                            iceServers: [
-                                { urls: 'stun:stun.l.google.com:19302' },
-                                { urls: 'stun:global.stun.twilio.com:3478' }
-                            ]
-                        }
-                    });
-                    peer.on('open', function(id) {
-                        myPeerId = id;
-                        document.getElementById("peerIdDisplay").innerHTML = `Davet Kodun: <b style="color:#fff;">${id}</b> (Tıkla Kopyala)`;
-                        startMailboxPolling();
-                    });
-                    peer.on('connection', function(conn) {
-                        setupConnectionHandlers(conn);
-                    });
-                } else {
-                    document.getElementById("p2pStatusMsg").innerText = "Bağlantı uyarısı: " + err.type;
-                }
-            });
+                peer.on('connection', function(conn) {
+                    setupConnectionHandlers(conn);
+                });
+
+                peer.on('disconnected', function() {
+                    isPeerServerReady = false;
+                    updateConnectionStatusBadge();
+                });
+
+                peer.on('error', function(err) {
+                    isPeerServerReady = false;
+                    updateConnectionStatusBadge();
+                    if(err.type === 'unavailable-id') {
+                        let tempId = `${desiredId}-s${Math.floor(Math.random()*90)+10}`;
+                        peer = new Peer(tempId, {
+                            config: {
+                                iceServers: [
+                                    { urls: 'stun:stun.l.google.com:19302' },
+                                    { urls: 'stun:global.stun.twilio.com:3478' }
+                                ]
+                            }
+                        });
+                        peer.on('open', function(id) {
+                            myPeerId = id;
+                            isPeerServerReady = true;
+                            updateConnectionStatusBadge();
+                        });
+                        peer.on('connection', function(conn) {
+                            setupConnectionHandlers(conn);
+                        });
+                    }
+                });
+            } catch (e) {
+                isPeerServerReady = false;
+                updateConnectionStatusBadge();
+            }
         }
 
         let netTargetBallX = 400;
         let netTargetBallY = 250;
 
-        function setupConnectionHandlers(conn) {
-            conn.on('data', function(data) {
-                if(data.type === 'arena_match_invite') {
-                    if(isSearchingArenaMatch && !isOnlineMatch && activeArenaLeagueForMatch && activeArenaLeagueForMatch.id === data.leagueId) {
-                        stopArenaMatchmakingTimers();
-                        document.getElementById("arenaMatchmakingModal").style.display = "none";
-                        p2pConnection = conn;
-                        opponentNameStr = `${data.name} (${data.arenaPts || 0} P)`;
-                        opponentStars = data.stars;
-                        opponentBallEffect = data.ballEffect || "none";
-                        opponentEquipData = data.equipData || null;
-                        registerPlayedContact(conn.peer, data.name);
+        function applyHostGameStatePacket(data) {
+            netTargetBallX = 800 - data.bx; 
+            netTargetBallY = data.by;
+            if(Math.abs(netTargetBallX - ball.x) > 250) {
+                ball.x = netTargetBallX;
+                ball.y = netTargetBallY;
+            }
+            p2.targetY = data.p1y;
+            p2.h = data.p1h || 100;
+            score1 = data.s2; 
+            score2 = data.s1; 
+            ball.speed = data.spd;
+            ball.effect = data.bEff;
+            ball.isFrozen = data.isFrozen;
+            ball.isGhostHidden = data.isGhostHidden;
+            timeLeft = data.t;
+            updateTimerUI(data.tStr, timeLeft);
+            document.getElementById("playerScoreBoard").innerText = score1;
+            document.getElementById("aiScoreBoard").innerText = score2;
+            updateSpeedIndicator();
+            if(data.gameEnded) { finishMatchOnlineHostEnded(score1, score2); }
+        }
 
-                        const myEntry = getMyArenaEntry(data.leagueId);
-                        conn.send({
-                            type: 'arena_match_accept',
-                            leagueId: data.leagueId,
-                            name: currentUsername,
-                            stars: getPlayerStars(playerData.points),
-                            arenaPts: myEntry ? myEntry.pts : 0,
-                            ballEffect: getActiveBallObj().effect,
-                            equipData: getActiveEquipObj()
-                        });
-                        startArenaOnlineMatch(false, activeArenaLeagueForMatch);
-                    } else {
-                        conn.send({ type: 'busy' });
-                    }
-                }
-                else if(data.type === 'arena_match_accept') {
-                    if(isSearchingArenaMatch && !isOnlineMatch && activeArenaLeagueForMatch && activeArenaLeagueForMatch.id === data.leagueId) {
-                        stopArenaMatchmakingTimers();
-                        document.getElementById("arenaMatchmakingModal").style.display = "none";
-                        opponentNameStr = `${data.name} (${data.arenaPts || 0} P)`;
-                        opponentStars = data.stars;
-                        opponentBallEffect = data.ballEffect || "none";
-                        opponentEquipData = data.equipData || null;
-                        registerPlayedContact(conn.peer, data.name);
-                        startArenaOnlineMatch(true, activeArenaLeagueForMatch);
-                    }
-                }
-                else if(data.type === 'random_match_invite') {
-                    if(isSearchingMatch && !isOnlineMatch) {
-                        stopMatchmakingTimers();
-                        document.getElementById("matchmakingModal").style.display = "none";
-                        p2pConnection = conn;
-                        opponentNameStr = data.name;
-                        opponentStars = data.stars;
-                        opponentBallEffect = data.ballEffect || "none";
-                        opponentEquipData = data.equipData || null;
-                        registerPlayedContact(conn.peer, data.name);
-                        
-                        conn.send({
-                            type: 'random_match_accept',
-                            name: currentUsername,
-                            stars: getPlayerStars(playerData.points),
-                            ballEffect: getActiveBallObj().effect,
-                            equipData: getActiveEquipObj()
-                        });
-                        startOnlineMatch(false);
-                    } else {
-                        conn.send({ type: 'busy' });
-                    }
-                }
-                else if(data.type === 'random_match_accept') {
-                    if(isSearchingMatch && !isOnlineMatch) {
-                        stopMatchmakingTimers();
-                        document.getElementById("matchmakingModal").style.display = "none";
-                        opponentNameStr = data.name;
-                        opponentStars = data.stars;
-                        opponentBallEffect = data.ballEffect || "none";
-                        opponentEquipData = data.equipData || null;
-                        registerPlayedContact(conn.peer, data.name);
-                        startOnlineMatch(true);
-                    }
-                }
-                else if(data.type === 'match_request') {
-                    if(isOnlineMatch) { conn.send({ type: 'busy' }); return; }
+        function handleIncomingNetworkMessage(conn, data) {
+            if(data.type === 'arena_match_invite') {
+                if(isSearchingArenaMatch && !isOnlineMatch && activeArenaLeagueForMatch && activeArenaLeagueForMatch.id === data.leagueId) {
+                    stopArenaMatchmakingTimers();
+                    document.getElementById("arenaMatchmakingModal").style.display = "none";
                     p2pConnection = conn;
+                    if (conn.isFallback) { usingFirebaseFallback = true; fbFallbackOpponentId = conn.peer; }
+                    opponentNameStr = `${data.name} (${data.arenaPts || 0} P)`;
+                    opponentStars = data.stars;
+                    opponentBallEffect = data.ballEffect || "none";
+                    opponentEquipData = data.equipData || null;
+                    registerPlayedContact(conn.peer, data.name);
+
+                    const myEntry = getMyArenaEntry(data.leagueId);
+                    conn.send({
+                        type: 'arena_match_accept',
+                        leagueId: data.leagueId,
+                        name: currentUsername,
+                        stars: getPlayerStars(playerData.points),
+                        arenaPts: myEntry ? myEntry.pts : 0,
+                        ballEffect: getActiveBallObj().effect,
+                        equipData: getActiveEquipObj()
+                    });
+                    startArenaOnlineMatch(false, activeArenaLeagueForMatch);
+                } else {
+                    conn.send({ type: 'busy' });
+                }
+            }
+            else if(data.type === 'arena_match_accept') {
+                if(isSearchingArenaMatch && !isOnlineMatch && activeArenaLeagueForMatch && activeArenaLeagueForMatch.id === data.leagueId) {
+                    stopArenaMatchmakingTimers();
+                    document.getElementById("arenaMatchmakingModal").style.display = "none";
+                    p2pConnection = conn;
+                    if (conn.isFallback) { usingFirebaseFallback = true; fbFallbackOpponentId = conn.peer; }
+                    opponentNameStr = `${data.name} (${data.arenaPts || 0} P)`;
+                    opponentStars = data.stars;
+                    opponentBallEffect = data.ballEffect || "none";
+                    opponentEquipData = data.equipData || null;
+                    registerPlayedContact(conn.peer, data.name);
+                    startArenaOnlineMatch(true, activeArenaLeagueForMatch);
+                }
+            }
+            else if(data.type === 'random_match_invite') {
+                if(isSearchingMatch && !isOnlineMatch) {
+                    stopMatchmakingTimers();
+                    document.getElementById("matchmakingModal").style.display = "none";
+                    p2pConnection = conn;
+                    if (conn.isFallback) { usingFirebaseFallback = true; fbFallbackOpponentId = conn.peer; }
                     opponentNameStr = data.name;
                     opponentStars = data.stars;
                     opponentBallEffect = data.ballEffect || "none";
                     opponentEquipData = data.equipData || null;
                     registerPlayedContact(conn.peer, data.name);
-                    document.getElementById("p2pRequestText").innerText = `${data.name} (${'★'.repeat(data.stars)}) seni online maça davet ediyor!`;
-                    document.getElementById("p2pRequestModal").style.display = "flex";
+                    
+                    conn.send({
+                        type: 'random_match_accept',
+                        name: currentUsername,
+                        stars: getPlayerStars(playerData.points),
+                        ballEffect: getActiveBallObj().effect,
+                        equipData: getActiveEquipObj()
+                    });
+                    startOnlineMatch(false);
+                } else {
+                    conn.send({ type: 'busy' });
                 }
-                else if(data.type === 'match_reject') {
-                    alert("Rakip maç isteğini reddetti.");
-                    cancelP2PRequest();
-                }
-                else if(data.type === 'busy') {
-                    if(!isSearchingMatch && !isSearchingArenaMatch) {
-                        alert("Rakip şu anda başka bir maçta!");
-                        cancelP2PRequest();
-                    }
-                }
-                else if(data.type === 'match_accept') {
-                    document.getElementById("p2pWaitModal").style.display = "none";
+            }
+            else if(data.type === 'random_match_accept') {
+                if(isSearchingMatch && !isOnlineMatch) {
+                    stopMatchmakingTimers();
+                    document.getElementById("matchmakingModal").style.display = "none";
+                    p2pConnection = conn;
+                    if (conn.isFallback) { usingFirebaseFallback = true; fbFallbackOpponentId = conn.peer; }
                     opponentNameStr = data.name;
                     opponentStars = data.stars;
                     opponentBallEffect = data.ballEffect || "none";
@@ -2664,50 +3194,70 @@
                     registerPlayedContact(conn.peer, data.name);
                     startOnlineMatch(true);
                 }
-                else if(data.type === 'ping_req') {
-                    if(conn.open) conn.send({ type: 'ping_res', ts: data.ts });
+            }
+            else if(data.type === 'match_request') {
+                if(isOnlineMatch) { conn.send({ type: 'busy' }); return; }
+                p2pConnection = conn;
+                if (conn.isFallback) { usingFirebaseFallback = true; fbFallbackOpponentId = conn.peer; }
+                opponentNameStr = data.name;
+                opponentStars = data.stars;
+                opponentBallEffect = data.ballEffect || "none";
+                opponentEquipData = data.equipData || null;
+                registerPlayedContact(conn.peer, data.name);
+                document.getElementById("p2pRequestText").innerText = `${data.name} (${'★'.repeat(data.stars)}) seni online maça davet ediyor!`;
+                document.getElementById("p2pRequestModal").style.display = "flex";
+            }
+            else if(data.type === 'match_reject') {
+                alert("Rakip maç isteğini reddetti.");
+                cancelP2PRequest();
+            }
+            else if(data.type === 'busy') {
+                if(!isSearchingMatch && !isSearchingArenaMatch) {
+                    alert("Rakip şu anda başka bir maçta!");
+                    cancelP2PRequest();
                 }
-                else if(data.type === 'ping_res') {
-                    let rtt = Math.max(1, Date.now() - data.ts);
-                    updatePingUI(rtt);
-                }
-                else if(data.type === 'chat_msg') {
-                    showBrawlBubble('enemy', data.text);
-                }
-                else if(data.type === 'epic_goal_sync') {
-                    showEpicGoalBanner(data.tag, data.desc);
-                    currentMatchEpicGoals.push(data.record);
-                }
-                else if(data.type === 'game_state' && isOnlineMatch && !isHost) {
-                    netTargetBallX = 800 - data.bx; 
-                    netTargetBallY = data.by;
-                    if(Math.abs(netTargetBallX - ball.x) > 250) {
-                        ball.x = netTargetBallX;
-                        ball.y = netTargetBallY;
-                    }
-                    p2.targetY = data.p1y;
-                    p2.h = data.p1h || 100;
-                    score1 = data.s2; 
-                    score2 = data.s1; 
-                    ball.speed = data.spd;
-                    ball.effect = data.bEff;
-                    ball.isFrozen = data.isFrozen;
-                    ball.isGhostHidden = data.isGhostHidden;
-                    timeLeft = data.t;
-                    updateTimerUI(data.tStr, timeLeft);
-                    document.getElementById("playerScoreBoard").innerText = score1;
-                    document.getElementById("aiScoreBoard").innerText = score2;
-                    updateSpeedIndicator();
-                    if(data.gameEnded) { finishMatchOnlineHostEnded(score1, score2); }
-                }
-                else if(data.type === 'client_input' && isOnlineMatch && isHost) {
-                    p2.targetY = data.p1y;
-                }
+            }
+            else if(data.type === 'match_accept') {
+                document.getElementById("p2pWaitModal").style.display = "none";
+                p2pConnection = conn;
+                if (conn.isFallback) { usingFirebaseFallback = true; fbFallbackOpponentId = conn.peer; }
+                opponentNameStr = data.name;
+                opponentStars = data.stars;
+                opponentBallEffect = data.ballEffect || "none";
+                opponentEquipData = data.equipData || null;
+                registerPlayedContact(conn.peer, data.name);
+                startOnlineMatch(true);
+            }
+            else if(data.type === 'ping_req') {
+                if(conn.open) conn.send({ type: 'ping_res', ts: data.ts });
+            }
+            else if(data.type === 'ping_res') {
+                let rtt = Math.max(1, Date.now() - data.ts);
+                updatePingUI(rtt);
+            }
+            else if(data.type === 'chat_msg') {
+                showBrawlBubble('enemy', data.text);
+            }
+            else if(data.type === 'epic_goal_sync') {
+                showEpicGoalBanner(data.tag, data.desc);
+                currentMatchEpicGoals.push(data.record);
+            }
+            else if(data.type === 'game_state' && isOnlineMatch && !isHost) {
+                applyHostGameStatePacket(data);
+            }
+            else if(data.type === 'client_input' && isOnlineMatch && isHost) {
+                p2.targetY = data.p1y;
+            }
+        }
+
+        function setupConnectionHandlers(conn) {
+            conn.on('data', function(data) {
+                handleIncomingNetworkMessage(conn, data);
             });
 
             conn.on('close', function() {
                 clearInterval(pingInterval);
-                if(isOnlineMatch && isGameRunning) {
+                if(isOnlineMatch && isGameRunning && !usingFirebaseFallback) {
                     isGameRunning = false;
                     clearInterval(timerInterval);
                     cancelAnimationFrame(gameAnimationId);
@@ -2728,7 +3278,7 @@
             clearInterval(pingInterval);
             const badge = document.getElementById("pingBadge");
             badge.style.display = "inline-block";
-            badge.innerText = "Ping: ölçülüyor...";
+            badge.innerText = usingFirebaseFallback ? "Ping: Firebase Yedek" : "Ping: ölçülüyor...";
             
             pingInterval = setInterval(() => {
                 if(isOnlineMatch && p2pConnection && p2pConnection.open) {
@@ -2739,11 +3289,12 @@
 
         function updatePingUI(ms) {
             const badge = document.getElementById("pingBadge");
-            badge.innerText = `Ping: ${ms} ms`;
+            const modeTag = usingFirebaseFallback ? " (FB)" : "";
+            badge.innerText = `Ping: ${ms} ms${modeTag}`;
             if(ms < 80) {
                 badge.style.color = "#38ef7d";
                 badge.style.borderColor = "rgba(56, 239, 125, 0.45)";
-            } else if(ms < 160) {
+            } else if(ms < 180) {
                 badge.style.color = "#ffd700";
                 badge.style.borderColor = "rgba(255, 215, 0, 0.45)";
             } else {
@@ -2871,17 +3422,12 @@
                 let target = candidates[0];
                 document.getElementById("matchmakingStatusText").innerText = `Rakip bulundu (${target.name})! Bağlanılıyor...`;
                 
-                let conn = peer.connect(target.peerId);
-                setupConnectionHandlers(conn);
-                conn.on('open', () => {
-                    p2pConnection = conn;
-                    conn.send({
-                        type: 'random_match_invite',
-                        name: currentUsername,
-                        stars: getPlayerStars(playerData.points),
-                        ballEffect: getActiveBallObj().effect,
-                        equipData: getActiveEquipObj()
-                    });
+                connectToOpponentWithFallback(target.peerId, {
+                    type: 'random_match_invite',
+                    name: currentUsername,
+                    stars: getPlayerStars(playerData.points),
+                    ballEffect: getActiveBallObj().effect,
+                    equipData: getActiveEquipObj()
                 });
             }
         }
@@ -2906,24 +3452,19 @@
             if(!targetId) return;
             if(targetId === myPeerId) return alert("Kendine maç isteği atamazsın!");
 
-            document.getElementById("p2pStatusMsg").innerText = "Rakibe bağlanılıyor...";
-            let conn = peer.connect(targetId);
-            setupConnectionHandlers(conn);
-            
-            conn.on('open', function() {
-                p2pConnection = conn;
-                p2pConnection.send({
-                    type: 'match_request',
-                    name: currentUsername,
-                    stars: getPlayerStars(playerData.points),
-                    ballEffect: getActiveBallObj().effect,
-                    equipData: getActiveEquipObj()
-                });
-                document.getElementById("p2pStatusMsg").innerText = "";
-                document.getElementById("p2pWaitModal").style.display = "flex";
-                registerPlayedContact(targetId, targetId);
-                refreshFriendsUI();
+            document.getElementById("p2pStatusMsg").innerText = "Rakibe bağlanılıyor (P2P + Firebase Yedek)...";
+            connectToOpponentWithFallback(targetId, {
+                type: 'match_request',
+                name: currentUsername,
+                stars: getPlayerStars(playerData.points),
+                ballEffect: getActiveBallObj().effect,
+                equipData: getActiveEquipObj()
             });
+
+            document.getElementById("p2pStatusMsg").innerText = "";
+            document.getElementById("p2pWaitModal").style.display = "flex";
+            registerPlayedContact(targetId, targetId);
+            refreshFriendsUI();
         }
 
         function acceptP2PMatch() {
@@ -3065,7 +3606,12 @@
             document.getElementById("leagueDisplay").innerText = getLeagueName(playerData.points);
             document.getElementById("pointsDisplay").innerText = playerData.points;
             document.getElementById("moneyDisplay").innerText = playerData.money;
-            document.getElementById("teamNameDisplay").innerText = currentUsername;
+            document.getElementById("teamNameDisplay").innerText = currentUsername || "Misafir";
+
+            const logoutBtn = document.getElementById("logoutBtn");
+            if (logoutBtn) {
+                logoutBtn.style.display = (currentUsername && currentUsername.trim() !== "") ? "inline-block" : "none";
+            }
             
             let mStars = getPlayerStars(playerData.points); 
             document.getElementById("playerMenuStars").innerText = '★'.repeat(mStars) + '☆'.repeat(5-mStars);
@@ -3118,7 +3664,7 @@
         
         function startOnlineMatch(hostRole) {
             isTournamentMatch = false; isWatchMode = false; isTwoPlayer = false; isOnlineMatch = true; isHost = hostRole; isArenaTournamentMatch = false;
-            currentMatchModeLabel = "Online P2P";
+            currentMatchModeLabel = usingFirebaseFallback ? "Online (Firebase Yedek)" : "Online P2P";
             initMatch({name: opponentNameStr, stars: opponentStars}); 
         }
 
@@ -3126,7 +3672,7 @@
             isTournamentMatch = false; isWatchMode = false; isTwoPlayer = false; isOnlineMatch = true; isHost = hostRole;
             isArenaTournamentMatch = true;
             activeArenaLeagueForMatch = leagueObj;
-            currentMatchModeLabel = `${leagueObj.name} (P2P Turnuva)`;
+            currentMatchModeLabel = `${leagueObj.name} (Online Turnuva)`;
             initMatch({name: opponentNameStr, stars: opponentStars});
         }
 
@@ -3217,8 +3763,10 @@
             
             if(isOnlineMatch) {
                 startPingMonitor();
+                if (usingFirebaseFallback) startFirebaseFallbackMatchLoop();
             } else {
                 clearInterval(pingInterval);
+                clearInterval(fbFallbackStatePollInt);
                 document.getElementById("pingBadge").style.display = "none";
             }
 
@@ -3298,8 +3846,19 @@
                 let moveDown = touchState.p1Down || (!isChatFocused && (keys["s"] || keys["S"] || keys["ArrowDown"]));
                 if(moveUp && p1.y > 0) p1.y -= effP1Speed;
                 if(moveDown && p1.y < canvas.height - p1.h) p1.y += effP1Speed;
-                if(!isHost && p2pConnection && p2pConnection.open) { 
-                    p2pConnection.send({ type: 'client_input', p1y: p1.y }); 
+                if(!isHost) {
+                    if (usingFirebaseFallback && fbFallbackOpponentId) {
+                        if (Date.now() - fbLastSentInputTs > 110) {
+                            fbLastSentInputTs = Date.now();
+                            const roomId = getChatRoomId(myPeerId, fbFallbackOpponentId);
+                            firebaseRequest(`/p2p_fallback/rooms/${roomId}/client.json`, {
+                                method: "PUT",
+                                body: JSON.stringify({ p1y: p1.y, ts: Date.now() })
+                            }).catch(() => {});
+                        }
+                    } else if (p2pConnection && p2pConnection.open) {
+                        p2pConnection.send({ type: 'client_input', p1y: p1.y }); 
+                    }
                 }
             } else {
                 let moveUp = touchState.p1Up || keys["w"] || keys["W"] || (!isTwoPlayer && keys["ArrowUp"]);
@@ -3400,9 +3959,9 @@
                     }
                 }
                 
-                if(isOnlineMatch && isHost && p2pConnection && p2pConnection.open) {
+                if(isOnlineMatch && isHost) {
                     let m = Math.floor(timeLeft/60); let s = timeLeft%60; let tStr = `${m}:${s<10?'0':''}${s}`;
-                    p2pConnection.send({
+                    const statePacket = {
                         type: 'game_state', 
                         bx: ball.x, by: ball.y, 
                         p1y: p1.y, p1h: p1.h,
@@ -3412,7 +3971,20 @@
                         isFrozen: p2.frozenTimer > 0,
                         isGhostHidden: ball.isGhostHidden,
                         gameEnded: !isGameRunning
-                    });
+                    };
+
+                    if (usingFirebaseFallback && fbFallbackOpponentId) {
+                        if (Date.now() - fbLastSentStateTs > 110) {
+                            fbLastSentStateTs = Date.now();
+                            const roomId = getChatRoomId(myPeerId, fbFallbackOpponentId);
+                            firebaseRequest(`/p2p_fallback/rooms/${roomId}/host.json`, {
+                                method: "PUT",
+                                body: JSON.stringify(statePacket)
+                            }).catch(() => {});
+                        }
+                    } else if (p2pConnection && p2pConnection.open) {
+                        p2pConnection.send(statePacket);
+                    }
                 }
             } else {
                 let smooth = Math.min(1, 0.55 * dtScale);
@@ -3500,7 +4072,7 @@
         }
 
         async function finishMatchOnlineHostEnded(myScore, enemyScore) {
-            isGameRunning = false; clearInterval(timerInterval); clearInterval(pingInterval); cancelAnimationFrame(gameAnimationId);
+            isGameRunning = false; clearInterval(timerInterval); clearInterval(pingInterval); clearInterval(fbFallbackStatePollInt); cancelAnimationFrame(gameAnimationId);
             if(isArenaTournamentMatch && activeArenaLeagueForMatch) {
                 await finalizeArenaMatchScore(myScore, enemyScore);
             } else {
@@ -3542,26 +4114,36 @@
         }
 
         async function finishMatch() {
-            isGameRunning = false; clearInterval(timerInterval); clearInterval(pingInterval); cancelAnimationFrame(gameAnimationId);
+            isGameRunning = false; clearInterval(timerInterval); clearInterval(pingInterval); clearInterval(fbFallbackStatePollInt); cancelAnimationFrame(gameAnimationId);
             let result = ""; let title = ""; let money = 0; let pts = 0;
 
             if(isArenaTournamentMatch && activeArenaLeagueForMatch) {
-                if(isOnlineMatch && isHost && p2pConnection && p2pConnection.open) {
-                    p2pConnection.send({
+                if(isOnlineMatch && isHost) {
+                    const endPkt = {
                         type: 'game_state', bx: ball.x, by: ball.y, p1y: p1.y, p1h: p1.h,
                         s1: score1, s2: score2, t: 0, tStr: "0:00", spd: ball.speed, bEff: ball.effect, gameEnded: true
-                    });
+                    };
+                    if (usingFirebaseFallback && fbFallbackOpponentId) {
+                        const roomId = getChatRoomId(myPeerId, fbFallbackOpponentId);
+                        await firebaseRequest(`/p2p_fallback/rooms/${roomId}/host.json`, { method: "PUT", body: JSON.stringify(endPkt) }).catch(() => {});
+                    } else if (p2pConnection && p2pConnection.open) {
+                        p2pConnection.send(endPkt);
+                    }
                 }
                 await finalizeArenaMatchScore(score1, score2);
                 return;
             }
 
             if(isOnlineMatch && isHost) {
-                if(p2pConnection && p2pConnection.open) {
-                    p2pConnection.send({
-                        type: 'game_state', bx: ball.x, by: ball.y, p1y: p1.y, p1h: p1.h,
-                        s1: score1, s2: score2, t: 0, tStr: "0:00", spd: ball.speed, bEff: ball.effect, gameEnded: true
-                    });
+                const endPkt = {
+                    type: 'game_state', bx: ball.x, by: ball.y, p1y: p1.y, p1h: p1.h,
+                    s1: score1, s2: score2, t: 0, tStr: "0:00", spd: ball.speed, bEff: ball.effect, gameEnded: true
+                };
+                if (usingFirebaseFallback && fbFallbackOpponentId) {
+                    const roomId = getChatRoomId(myPeerId, fbFallbackOpponentId);
+                    await firebaseRequest(`/p2p_fallback/rooms/${roomId}/host.json`, { method: "PUT", body: JSON.stringify(endPkt) }).catch(() => {});
+                } else if (p2pConnection && p2pConnection.open) {
+                    p2pConnection.send(endPkt);
                 }
                 processMatchEndUI(score1, score2, "Online Maç Bitti! 🌐", 40, 15);
             }
@@ -3636,6 +4218,8 @@
             if(isOnlineMatch && p2pConnection) { 
                 setTimeout(() => { if(p2pConnection) p2pConnection.close(); p2pConnection = null; }, 500);
                 isOnlineMatch = false; 
+                usingFirebaseFallback = false;
+                fbFallbackOpponentId = null;
             }
         }
 
