@@ -4225,6 +4225,318 @@
 
         function goToMainMenu() { document.getElementById("matchEndModal").style.display = "none"; showPage('mainMenuPage'); }
         window.onload = initSystem;
+// === ULTIMATE FULL YAMA V2: Otomatik P2P ID Kurtarma + Mobil Ağ + 3+ Kişi Kilidi + 60ms Fallback + Kesin Busy Koruması ===
+(function() {
+    let isArenaMatchLocked = false;
+    let isRandomMatchLocked = false;
+    let reconnectTimer = null;
+    let lockSafetyTimeout = null;
+    let peerRetryCount = 0;
+
+    // 1. Kesin maç ve kilit kontrolü
+    function isTrulyInMatch() {
+        const gamePage = document.getElementById("gamePage");
+        const onGameScreen = !!(gamePage && gamePage.classList.contains("active-page"));
+        return Boolean(isArenaMatchLocked || isRandomMatchLocked || (isOnlineMatch && isGameRunning && onGameScreen));
+    }
+
+    function setMatchLock(type) {
+        if (type === "arena") isArenaMatchLocked = true;
+        if (type === "random") isRandomMatchLocked = true;
+        clearTimeout(lockSafetyTimeout);
+        lockSafetyTimeout = setTimeout(() => {
+            if (!isGameRunning) {
+                isArenaMatchLocked = false;
+                isRandomMatchLocked = false;
+            }
+        }, 6000);
+    }
+
+    function forceClearMatchFlags() {
+        clearTimeout(lockSafetyTimeout);
+        isArenaMatchLocked = false;
+        isRandomMatchLocked = false;
+        isOnlineMatch = false;
+        isGameRunning = false;
+        isSearchingMatch = false;
+        isSearchingArenaMatch = false;
+        if (typeof timerInterval !== "undefined") clearInterval(timerInterval);
+        if (typeof pingInterval !== "undefined") clearInterval(pingInterval);
+        if (typeof fbFallbackStatePollInt !== "undefined") clearInterval(fbFallbackStatePollInt);
+    }
+
+    function refreshBadgeSafe() {
+        if (typeof peer !== "undefined" && peer && peer.open && !peer.disconnected && !peer.destroyed) {
+            isPeerServerReady = true;
+        }
+        if (typeof updateConnectionStatusBadge === "function") updateConnectionStatusBadge();
+    }
+
+    // 2. PeerJS Bağlantısı (Çoklu STUN + ID Çakışma Kurtarma + Otomatik Yeniden Bağlanma)
+    function scheduleReconnect(delay = 1500) {
+        clearTimeout(reconnectTimer);
+        reconnectTimer = setTimeout(() => {
+            if (!navigator.onLine) return;
+            try {
+                if (peer && !peer.destroyed && peer.disconnected) {
+                    peer.reconnect();
+                } else if (!peer || peer.destroyed || !peer.open) {
+                    if (typeof currentUsername !== "undefined" && currentUsername) initPeerJS();
+                }
+            } catch (e) {
+                if (typeof currentUsername !== "undefined" && currentUsername) initPeerJS();
+            }
+        }, delay);
+    }
+
+    window.initPeerJS = function(forceNewSuffix = false) {
+        if (typeof currentUsername !== "undefined" && !currentUsername) return;
+
+        let desiredId = (typeof playerData !== "undefined" && playerData.myPeerId) ? playerData.myPeerId : null;
+        if (!desiredId || forceNewSuffix) {
+            const clean = (currentUsername || "oyuncu").replace(/[^a-zA-Z0-9]/g, "").toLowerCase() || "oyuncu";
+            desiredId = `${clean}-${Math.floor(Math.random() * 9000) + 1000}`;
+            if (typeof playerData !== "undefined") {
+                playerData.myPeerId = desiredId;
+                if (typeof saveData === "function") saveData();
+            }
+        }
+
+        myPeerId = desiredId;
+        isPeerServerReady = false;
+        refreshBadgeSafe();
+
+        if (typeof startMailboxPolling === "function") startMailboxPolling();
+        if (typeof startFirebaseFallbackInboxPoller === "function") startFirebaseFallbackInboxPoller();
+
+        try {
+            if (peer) {
+                try {
+                    peer.removeAllListeners();
+                    peer.destroy();
+                } catch (e) {}
+            }
+
+            peer = new Peer(desiredId, {
+                config: {
+                    iceServers: [
+                        { urls: "stun:stun.l.google.com:19302" },
+                        { urls: "stun:stun1.l.google.com:19302" },
+                        { urls: "stun:stun2.l.google.com:19302" },
+                        { urls: "stun:global.stun.twilio.com:3478" },
+                        { urls: "stun:stun.cloudflare.com:3478" }
+                    ]
+                }
+            });
+
+            peer.on("open", (id) => {
+                clearTimeout(reconnectTimer);
+                peerRetryCount = 0;
+                myPeerId = id;
+                isPeerServerReady = true;
+                if (typeof playerData !== "undefined" && playerData.myPeerId !== id) {
+                    playerData.myPeerId = id;
+                    if (typeof saveData === "function") saveData();
+                }
+                refreshBadgeSafe();
+            });
+
+            peer.on("connection", (conn) => {
+                if (typeof setupConnectionHandlers === "function") setupConnectionHandlers(conn);
+            });
+
+            peer.on("disconnected", () => {
+                isPeerServerReady = false;
+                refreshBadgeSafe();
+                scheduleReconnect(1500);
+            });
+
+            peer.on("error", (err) => {
+                console.warn("PeerJS hata:", err ? err.type : err);
+                isPeerServerReady = false;
+                refreshBadgeSafe();
+
+                // ID sunucuda zaten açıksa (sayfa hızlı yenilendiyse) otomatik yeni ID alıp P2P'yi aç
+                if (err && err.type === "unavailable-id" && peerRetryCount < 3) {
+                    peerRetryCount++;
+                    setTimeout(() => initPeerJS(true), 600);
+                    return;
+                }
+
+                // Ağ veya sunucu kopması durumunda tekrar dene
+                if (err && (err.type === "network" || err.type === "server-error" || err.type === "socket-error")) {
+                    scheduleReconnect(2000);
+                }
+            });
+        } catch (e) {
+            scheduleReconnect(2500);
+        }
+    };
+
+    // 3. Mobil Ağ Geçişi (Wi-Fi <-> 4.5G/5G) ve Arka Plandan Dönüş Kurtarması
+    window.addEventListener("offline", () => {
+        isPeerServerReady = false;
+        refreshBadgeSafe();
+    });
+
+    window.addEventListener("online", () => {
+        peerRetryCount = 0;
+        scheduleReconnect(500);
+    });
+
+    document.addEventListener("visibilitychange", () => {
+        if (document.visibilityState === "visible" && navigator.onLine) {
+            if (!peer || peer.destroyed || peer.disconnected || !peer.open) {
+                scheduleReconnect(300);
+            } else {
+                refreshBadgeSafe();
+            }
+        }
+    });
+
+    // 4. 60 ms Hızlı Firebase Yedek (Fallback) Döngüsü (İstek Çakışmasız)
+    window.startFirebaseFallbackMatchLoop = function() {
+        if (typeof fbFallbackStatePollInt !== "undefined") clearInterval(fbFallbackStatePollInt);
+        if (!usingFirebaseFallback || !fbFallbackOpponentId) return;
+        const roomId = getChatRoomId(myPeerId, fbFallbackOpponentId);
+        let reqInFlight = false;
+        fbFallbackStatePollInt = setInterval(async () => {
+            if (!isOnlineMatch || !usingFirebaseFallback) {
+                clearInterval(fbFallbackStatePollInt);
+                return;
+            }
+            if (reqInFlight || !navigator.onLine) return;
+            reqInFlight = true;
+            try {
+                if (isHost) {
+                    const res = await firebaseRequest(`/p2p_fallback/rooms/${roomId}/client.json`);
+                    const c = await res.json();
+                    if (c && typeof c.p1y === "number") p2.targetY = c.p1y;
+                } else {
+                    const res = await firebaseRequest(`/p2p_fallback/rooms/${roomId}/host.json`);
+                    const h = await res.json();
+                    if (h && h.type === "game_state" && typeof applyHostGameStatePacket === "function") {
+                        applyHostGameStatePacket(h);
+                    }
+                }
+            } catch (e) {}
+            reqInFlight = false;
+        }, 60);
+    };
+
+    // 5. Kesin Busy Koruması + 3+ Kişi Turnuva/Rastgele Eşleşme Kilidi
+    const _origHandleMsg = window.handleIncomingNetworkMessage;
+    window.handleIncomingNetworkMessage = function(conn, data) {
+        if (!data || !data.type) return;
+
+        const inMatchNow = isTrulyInMatch();
+        const isInvite = (
+            data.type === "match_request" ||
+            data.type === "random_match_invite" ||
+            data.type === "arena_match_invite"
+        );
+
+        if (inMatchNow && isInvite) {
+            if (conn && conn.open && typeof conn.send === "function") {
+                conn.send({ type: "busy" });
+            }
+            return;
+        }
+
+        if (!inMatchNow && isInvite) {
+            isOnlineMatch = false;
+            isGameRunning = false;
+        }
+
+        if (data.type === "arena_match_invite" && !inMatchNow && activeArenaLeagueForMatch && activeArenaLeagueForMatch.id === data.leagueId) {
+            setMatchLock("arena");
+            stopArenaMatchmakingTimers();
+            const m = document.getElementById("arenaMatchmakingModal");
+            if (m) m.style.display = "none";
+            p2pConnection = conn;
+            if (conn && conn.isFallback) { usingFirebaseFallback = true; fbFallbackOpponentId = conn.peer; }
+            opponentNameStr = `${data.name} (${data.arenaPts || 0} P)`;
+            opponentStars = data.stars;
+            opponentBallEffect = data.ballEffect || "none";
+            opponentEquipData = data.equipData || null;
+            registerPlayedContact(conn.peer, data.name);
+            const me = getMyArenaEntry(data.leagueId);
+            conn.send({
+                type: "arena_match_accept",
+                leagueId: data.leagueId,
+                name: currentUsername,
+                stars: getPlayerStars(playerData.points),
+                arenaPts: me ? me.pts : 0,
+                ballEffect: getActiveBallObj().effect,
+                equipData: getActiveEquipObj()
+            });
+            startArenaOnlineMatch(false, activeArenaLeagueForMatch);
+            return;
+        }
+
+        if (data.type === "random_match_invite" && !inMatchNow && isSearchingMatch) {
+            setMatchLock("random");
+            stopMatchmakingTimers();
+            const m = document.getElementById("matchmakingModal");
+            if (m) m.style.display = "none";
+            p2pConnection = conn;
+            if (conn && conn.isFallback) { usingFirebaseFallback = true; fbFallbackOpponentId = conn.peer; }
+            opponentNameStr = data.name;
+            opponentStars = data.stars;
+            opponentBallEffect = data.ballEffect || "none";
+            opponentEquipData = data.equipData || null;
+            registerPlayedContact(conn.peer, data.name);
+            conn.send({
+                type: "random_match_accept",
+                name: currentUsername,
+                stars: getPlayerStars(playerData.points),
+                ballEffect: getActiveBallObj().effect,
+                equipData: getActiveEquipObj()
+            });
+            startOnlineMatch(false);
+            return;
+        }
+
+        if (data.type === "busy") {
+            if (!inMatchNow) {
+                const waitModal = document.getElementById("p2pWaitModal");
+                if (waitModal) waitModal.style.display = "none";
+                alert("Rakip şu anda başka bir canlı maçta! Maçı bitince tekrar dene.");
+            }
+            return;
+        }
+
+        if (typeof _origHandleMsg === "function") {
+            return _origHandleMsg.apply(this, arguments);
+        }
+    };
+
+    // 6. Maç Sonu, Ana Menü ve Sekme Kapanışı Temizliği
+    const _origShowMatchEnd = window.showMatchEndModal;
+    window.showMatchEndModal = function() {
+        const res = typeof _origShowMatchEnd === "function" ? _origShowMatchEnd.apply(this, arguments) : undefined;
+        forceClearMatchFlags();
+        return res;
+    };
+
+    const _origGoToMainMenu = window.goToMainMenu;
+    window.goToMainMenu = function() {
+        forceClearMatchFlags();
+        if (typeof _origGoToMainMenu === "function") return _origGoToMainMenu.apply(this, arguments);
+    };
+
+    window.addEventListener("beforeunload", () => {
+        forceClearMatchFlags();
+        if (typeof myPeerId !== "undefined" && myPeerId && typeof firebaseRequest === "function") {
+            firebaseRequest(`/matchmaking/${sanitizeFirebaseKey(myPeerId)}.json`, { method: "DELETE" }).catch(() => {});
+        }
+    });
+
+    // 7. Sayfa zaten açıksa yeni ayarlarla bağlantıyı hemen başlat
+    if (typeof currentUsername !== "undefined" && currentUsername) {
+        initPeerJS();
+    }
+})();
     </script>
 </body>
 </html>
